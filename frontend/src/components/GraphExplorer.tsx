@@ -25,7 +25,7 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
   graphData,
   highlightedNodeIds = [],
   highlightedEdgeIds = [],
-  title = "FalkorDB Data-Flow Reachability Topology",
+  title = "Agent access paths",
   onNodeClick,
 }) => {
   const [onlyRisky, setOnlyRisky] = useState(false);
@@ -152,7 +152,7 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
           {highlightedNodeIds.length > 0 && (
             <div className="flex items-center gap-1.5 px-2.5 py-1 bg-red-50 border border-red-200 text-[#B42318] rounded text-xs font-mono font-medium">
               <span className="w-2 h-2 rounded-full bg-[#B42318]" />
-              <span>WITNESS PATH ACTIVE</span>
+              <span>Risk path</span>
             </div>
           )}
 
@@ -165,7 +165,7 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
             }`}
           >
             <Eye size={13} />
-            <span>{onlyRisky ? 'Show Full Graph' : 'Filter Risky Subgraph'}</span>
+            <span>{onlyRisky ? 'Show full graph' : 'Show risk path'}</span>
           </button>
         </div>
       </div>

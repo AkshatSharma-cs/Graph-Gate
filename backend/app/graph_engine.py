@@ -174,6 +174,10 @@ class GraphEngineManager:
         self._check_connection()
 
     def _check_connection(self) -> bool:
+        if not settings.falkordb_host:
+            self._is_falkordb_connected = False
+            self._falkordb_client = None
+            return False
         try:
             from falkordb import FalkorDB
             client = FalkorDB(
@@ -203,9 +207,7 @@ class GraphEngineManager:
         online = self.is_falkordb_available
         return {
             "falkordb_connected": online,
-            "engine_mode": "falkordb_native" if online else "local_graph_engine_active",
-            "host": settings.falkordb_host,
-            "port": settings.falkordb_port
+            "engine_mode": "falkordb" if online else "in_memory",
         }
 
     def build_graph(self, snapshot_id: str, snapshot: ConfigurationSnapshot) -> Any:

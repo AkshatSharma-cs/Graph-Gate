@@ -27,16 +27,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const navItems = [
     { id: 'overview' as NavTab, label: 'Overview', icon: LayoutDashboard },
-    { id: 'compare' as NavTab, label: 'Snapshot Diff', icon: GitCompare },
-    { id: 'graph' as NavTab, label: 'Graph Explorer', icon: Network },
+    { id: 'compare' as NavTab, label: 'Compare', icon: GitCompare },
+    { id: 'graph' as NavTab, label: 'Graph', icon: Network },
     {
       id: 'findings' as NavTab,
       label: 'Findings',
       icon: ShieldAlert,
       badge: violationsCount > 0 ? violationsCount : undefined,
     },
-    { id: 'policies' as NavTab, label: 'Policy Registry', icon: Scale },
-    { id: 'report' as NavTab, label: 'CI & SARIF Report', icon: FileText },
+    { id: 'policies' as NavTab, label: 'Policies', icon: Scale },
+    { id: 'report' as NavTab, label: 'Reports', icon: FileText },
   ];
 
   const isFalkorConnected = engineStatus?.falkordb_connected ?? false;
@@ -57,7 +57,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   CI
                 </span>
               </div>
-              <div className="text-xs text-ink-muted">Data-Flow Gate</div>
+              <div className="text-xs text-ink-muted">Agent security check</div>
             </div>
           </div>
         </div>
@@ -95,32 +95,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      {/* Engine Status & Footer */}
-      <div className="p-3 border-t border-border space-y-2 bg-surface-subtle">
-        <div className="p-2.5 rounded bg-surface border border-border text-xs">
-          <div className="flex items-center justify-between mb-1">
-            <span className="font-mono text-xs uppercase text-ink-muted flex items-center gap-1.5">
-              <Database size={12} className="text-brand" />
-              <span>Graph Engine</span>
-            </span>
-            <span
-              className={`w-2 h-2 rounded-full ${
-                isFalkorConnected ? 'bg-success' : 'bg-brand'
-              }`}
-            />
-          </div>
-          <div className="font-medium text-ink truncate">
-            {isFalkorConnected ? 'FalkorDB (Active)' : 'Embedded Engine (Standby)'}
-          </div>
-          <div className="text-xs text-ink-muted font-mono mt-0.5 truncate">
-            {engineStatus?.host || 'localhost'}:{engineStatus?.port || 6379}
-          </div>
-        </div>
-
-        <div className="px-1 text-xs text-ink-muted flex items-center justify-between font-mono">
-          <span>Graph Hacks Track 01</span>
-          <span>openCypher</span>
-        </div>
+      {/* Quiet system detail */}
+      <div className="px-4 py-3 border-t border-border text-xs text-ink-muted flex items-center gap-2">
+        <Database size={13} />
+        <span>Engine: {isFalkorConnected ? 'FalkorDB' : 'in-memory'}</span>
       </div>
     </aside>
   );

@@ -1,0 +1,87 @@
+# Copy this workflow into the repository that owns the agent configuration.
+name: GraphGate agent configuration check
+
+on:
+  pull_request:
+    paths:
+      - "agent-config/**/*.json"
+      - ".github/workflows/graphgate-agent-check.yml"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  graphgate:
+    runs-on: ubuntu-latest
+    env:
+      CONFIG_FILE: agent-config/agents.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/checkout@v4
+        with:
+          repository: AkshatSharma-cs/graphgate-ci
+          ref: main
+          path: graphgate
+      - name: Install GraphGate dependencies
+        run: python -m pip install -r graphgate/backend/requirements.txt
+      - name: Load baseline and candidate snapshots
+        working-directory: candidate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p graphgate-output
+          if git cat-file -e "$BASE_SHA:$CONFIG_FILE" 2>/dev/null; then
+            git show "$BASE_SHA:$CONFIG_FILE" > graphgate-output/baseline.json
+          else
+            printf '{"agents":[],"tools":[],"identities":[],"resources":[],"destinations":[],"contexts":[],"policies":[]}\n' > graphgate-output/baseline.json
+          fi
+          cp "$CONFIG_FILE" graphgate-output/candidate.json
+      - name: Analyze configuration change
+        id: analysis
+        working-directory: candidate
+        env:
+          PYTHONPATH: ../graphgate
+        run: |
+          python ../graphgate/backend/app/cli.py \
+            --baseline graphgate-output/baseline.json \
+            --candidate graphgate-output/candidate.json \
+            --json graphgate-output/findings.json \
+            --sarif graphgate-output/findings.sarif \
+            --fail-on critical
+      - name: Add findings to workflow summary
+        if: always()
+        working-directory: candidate
+        run: |
+          if [ -f graphgate-output/findings.json ]; then
+            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          data=json.loads(Path('graphgate-output/findings.json').read_text())
+          summary=data['summary']
+          print('# GraphGate configuration check\n')
+          print(f"**Result:** {data['ci_status'].upper()}\n")
+          print(f"New risks: {summary['new_violations_count']} · Existing: {summary['pre_existing_count']} · Fixed: {summary['resolved_count']} · Needs review: {summary['needs_review_count']}\n")
+          for item in data['findings']:
+            if item['status'] in ('new','needs_review'):
+              print(f"- **{item['severity'].upper()} {item['policy_id']}** — {item['witness_description']}")
+          PY
+          fi
+      - name: Upload SARIF
+        if: always() && hashFiles('candidate/graphgate-output/findings.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: candidate/graphgate-output/findings.sarif
+      - name: Preserve GraphGate reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphgate-findings
+          path: candidate/graphgate-output/

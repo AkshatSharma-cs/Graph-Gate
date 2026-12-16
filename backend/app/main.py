@@ -9,8 +9,10 @@ for _p in [str(_project_root), str(_backend_dir)]:
         sys.path.insert(0, _p)
 
 import logging
-from fastapi import FastAPI, HTTPException, Response
+import time
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from backend.app.config import settings
 from backend.app.schemas import (
 
@@ -31,18 +33,46 @@ logger = logging.getLogger("graphgate")
 
 app = FastAPI(
     title="GraphGate CI API",
-    description="Local-first before/after graph-based data-flow simulator for AI agent configurations using FalkorDB",
+    description="Before-and-after capability graph analysis for AI agent configurations, using the in-memory engine or optional FalkorDB.",
     version=settings.app_version
 )
 
-# Enable CORS for local dev
+# The hosted frontend shares this origin. Only allow the local Vite origins for development.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+_request_buckets: dict[str, tuple[float, int]] = {}
+
+
+@app.middleware("http")
+async def limit_request_size(request: Request, call_next):
+    """Apply basic body-size and analysis request limits."""
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > 1_000_000:
+                return JSONResponse(status_code=413, content={"detail": "Request body exceeds the 1 MB limit."})
+        except ValueError:
+            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
+    if request.url.path == "/api/analyze" or request.url.path.endswith("/simulate-fix"):
+        client = request.client.host if request.client else "unknown"
+        now = time.monotonic()
+        start, count = _request_buckets.get(client, (now, 0))
+        if now - start >= 60:
+            start, count = now, 0
+        if count >= 30:
+            return JSONResponse(status_code=429, headers={"Retry-After": str(max(1, int(60 - (now - start))))},
+                                content={"detail": "Analysis rate limit reached. Try again in a minute."})
+        _request_buckets[client] = (start, count + 1)
+        if len(_request_buckets) > 10_000:
+            _request_buckets.clear()
+    return await call_next(request)
 
 # In-memory storage of completed scans for session inspection
 scan_store: dict[str, AnalysisResult] = {}
@@ -50,7 +80,7 @@ snapshot_store: dict[str, tuple] = {}  # scan_id -> (baseline_snapshot, candidat
 
 @app.get("/api/health")
 def get_health():
-    """Health check endpoint indicating backend and FalkorDB status."""
+    """Health check endpoint indicating the graph engine actually in use."""
     engine_status = engine_manager.get_status()
     return {
         "status": "healthy",
@@ -65,22 +95,26 @@ def list_demo_scenarios():
     baseline = get_fixture_snapshot("baseline")
     candidate_risky = get_fixture_snapshot("candidate-risky")
     candidate_safe = get_fixture_snapshot("candidate-safe")
+    candidate_remediated = candidate_risky.model_copy(deep=True)
+    for identity in candidate_remediated.identities:
+        if identity.id == "drive-read-id":
+            identity.can_read = [resource for resource in identity.can_read if resource != "payroll.csv"]
 
     scenarios = [
         DemoScenario(
             id="scenario-risky",
-            title="Risky PR: Add HR Payroll Reader + External Webhook",
-            description="A pull request adds 'payroll.csv' to the reader's scope and attaches an external webhook egress tool. Composes an unauthorized restricted-to-external pipeline.",
+            title="Payroll data reaches an external webhook",
+            description="This change gives a reporting agent access to payroll data and adds an external sender.",
             expected_status="fail",
             expected_new_violations=1,
-            explanation="Critical failure: Restricted compensation data reaches an external partner webhook via agent composition.",
+            explanation="Payroll data can pass through the reporting agent and reach an external webhook.",
             baseline=baseline,
             candidate=candidate_risky
         ),
         DemoScenario(
             id="scenario-safe",
-            title="Safe PR: Internal Feedback Reader & Slack Dispatcher",
-            description="A pull request adds customer sentiment reader scoped strictly to internal documents, keeping all egress constrained to the internal Slack channel.",
+            title="Internal feedback stays inside approved systems",
+            description="A new feedback reader can only reach the internal Slack destination.",
             expected_status="pass",
             expected_new_violations=0,
             explanation="Zero new violations: All new capability flows remain completely confined within trusted internal boundaries.",
@@ -89,13 +123,13 @@ def list_demo_scenarios():
         ),
         DemoScenario(
             id="scenario-remediated",
-            title="Remediated PR: Scoped Drive Reader (Project Documents Only)",
-            description="The risky PR has been counterfactually remediated by scoping the reader identity exclusively to 'project-update.md', breaking the risky path.",
+            title="Fix: Remove payroll access",
+            description="The sender remains configured, but the reader no longer has access to payroll data.",
             expected_status="pass",
             expected_new_violations=0,
             explanation="Path resolved: Removing read privilege on payroll.csv breaks the chain while preserving reporting capabilities.",
             baseline=baseline,
-            candidate=candidate_safe
+            candidate=candidate_remediated
         )
     ]
     return scenarios

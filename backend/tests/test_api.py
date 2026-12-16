@@ -18,6 +18,16 @@ def test_demo_scenarios_endpoint():
     assert len(scenarios) >= 3
     assert scenarios[0]["id"] == "scenario-risky"
 
+    for scenario in scenarios:
+        result = client.post("/api/analyze", json={
+            "scenario_id": scenario["id"],
+            "baseline": scenario["baseline"],
+            "candidate": scenario["candidate"],
+        })
+        assert result.status_code == 200
+        assert result.json()["ci_status"] == scenario["expected_status"]
+        assert result.json()["summary"]["new_violations_count"] == scenario["expected_new_violations"]
+
 def test_analyze_endpoint():
     baseline = get_fixture_snapshot("baseline").model_dump()
     candidate = get_fixture_snapshot("candidate-risky").model_dump()

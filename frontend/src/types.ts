@@ -183,6 +183,4 @@ export interface DemoScenario {
 export interface EngineStatus {
   falkordb_connected: boolean;
   engine_mode: string;
-  host: string;
-  port: number;
 }

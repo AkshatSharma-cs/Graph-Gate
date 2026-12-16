@@ -40,7 +40,7 @@ export function App() {
         setIsLoading(true);
         const [healthData, scens] = await Promise.all([
           fetchHealth().catch(() => ({
-            engine: { falkordb_connected: false, engine_mode: 'local_graph_engine_active', host: 'localhost', port: 6379 }
+            engine: { falkordb_connected: false, engine_mode: 'in_memory' }
           })),
           fetchDemoScenarios(),
         ]);
@@ -129,7 +129,6 @@ export function App() {
           onReRunAnalysis={handleReRun}
           isLoading={isLoading}
           ciStatus={analysis?.ci_status ?? 'pass'}
-          scanId={analysis?.scan_id ?? ''}
         />
 
         {/* Workbench Content */}
@@ -145,7 +144,7 @@ export function App() {
             <div className="flex flex-col items-center justify-center h-96 text-[#64716C] space-y-3">
               <RefreshCw size={26} className="animate-spin text-[#286A61]" />
               <div className="text-xs font-mono font-medium tracking-wide">
-                TRAVERSING FALKORDB DATA-FLOW PATHS...
+                Checking agent access paths...
               </div>
             </div>
           ) : analysis ? (
@@ -164,7 +163,7 @@ export function App() {
                     graphData={analysis.candidate_graph}
                     highlightedNodeIds={selectedFinding?.path_node_ids ?? []}
                     highlightedEdgeIds={selectedFinding?.path_edge_ids ?? []}
-                    title="Candidate Graph — Selected Risk Path Highlighted"
+                    title="Agent access paths"
                   />
 
                   {/* Security Audit Table */}
@@ -191,10 +190,10 @@ export function App() {
                   <div className="flex items-center justify-between">
                     <div>
                       <h2 className="font-mono text-xs font-semibold text-[#17211F] uppercase tracking-wider">
-                        Topology Workbench
+                        Agent access graph
                       </h2>
                       <p className="text-xs text-[#64716C] mt-0.5">
-                        Interactive graph model representing tools, contexts, identities, and egress sinks
+                        Select a node or finding to trace an access path.
                       </p>
                     </div>
                   </div>
@@ -202,7 +201,7 @@ export function App() {
                     graphData={analysis.candidate_graph}
                     highlightedNodeIds={selectedFinding?.path_node_ids ?? []}
                     highlightedEdgeIds={selectedFinding?.path_edge_ids ?? []}
-                    title="Candidate Topology"
+                    title="Agent access paths"
                   />
                 </div>
               )}
