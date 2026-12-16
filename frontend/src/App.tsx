@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   AnalysisResult,
-  ConfigurationSnapshot,
   DemoScenario,
   EngineStatus,
   PathFinding,
@@ -27,6 +26,7 @@ export function App() {
 
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [selectedFinding, setSelectedFinding] = useState<PathFinding | null>(null);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isSimulateModalOpen, setIsSimulateModalOpen] = useState(false);
   const [findingToFix, setFindingToFix] = useState<PathFinding | null>(null);
 
@@ -80,6 +80,7 @@ export function App() {
       const res = await runAnalysis(scen.baseline, scen.candidate, scen.id);
       setAnalysis(res);
       setSelectedFinding(res.findings.length > 0 ? res.findings[0] : null);
+      setIsDrawerOpen(false);
     } catch (err: any) {
       setError(err.message || 'Failed to analyze scenario');
     } finally {
@@ -95,11 +96,17 @@ export function App() {
       const res = await runAnalysis(scen.baseline, scen.candidate, scen.id);
       setAnalysis(res);
       setSelectedFinding(res.findings.length > 0 ? res.findings[0] : null);
+      setIsDrawerOpen(false);
     } catch (err: any) {
       setError(err.message || 'Re-run analysis failed');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleSelectFinding = (f: PathFinding) => {
+    setSelectedFinding(f);
+    setIsDrawerOpen(true);
   };
 
   const handleOpenSimulateFix = (f: PathFinding) => {
@@ -110,8 +117,8 @@ export function App() {
   const activeScenario = scenarios.find(s => s.id === activeScenarioId);
 
   return (
-    <div className="flex h-screen bg-[#F5F6F4] text-[#17211F] overflow-hidden selection:bg-[#286A61]/20 select-none font-sans">
-      {/* Precision Navigation Rail */}
+    <div className="flex h-screen bg-[#FAFAFA] text-[#111827] overflow-hidden selection:bg-[#E5E7EB] select-none font-sans">
+      {/* Navigation Rail */}
       <Sidebar
         currentTab={currentTab}
         onTabChange={setCurrentTab}
@@ -134,22 +141,22 @@ export function App() {
         {/* Workbench Content */}
         <main className="flex-1 overflow-y-auto p-6 space-y-6">
           {error && (
-            <div className="p-3.5 bg-red-50 border border-red-200 text-[#B42318] rounded text-xs font-mono flex items-center gap-2">
+            <div className="p-3.5 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-[4px] text-xs font-sans flex items-center gap-2">
               <AlertCircle size={16} />
               <span>{error}</span>
             </div>
           )}
 
           {isLoading && !analysis ? (
-            <div className="flex flex-col items-center justify-center h-96 text-[#64716C] space-y-3">
-              <RefreshCw size={26} className="animate-spin text-[#286A61]" />
-              <div className="text-xs font-mono font-medium tracking-wide">
+            <div className="flex flex-col items-center justify-center h-96 text-[#6B7280] space-y-3">
+              <RefreshCw size={24} className="animate-spin text-[#4B5563]" />
+              <div className="text-xs font-sans font-medium">
                 Checking agent access paths...
               </div>
             </div>
           ) : analysis ? (
             <>
-              {/* Tab: Overview */}
+              {/* Merged Overview & Graph View */}
               {currentTab === 'overview' && (
                 <div className="space-y-6">
                   {/* Integrated Telemetry Strip */}
@@ -158,7 +165,7 @@ export function App() {
                     ciStatus={analysis.ci_status}
                   />
 
-                  {/* Clean Workbench Graph Canvas */}
+                  {/* Agent Access Graph */}
                   <GraphExplorer
                     graphData={analysis.candidate_graph}
                     highlightedNodeIds={selectedFinding?.path_node_ids ?? []}
@@ -170,7 +177,7 @@ export function App() {
                   <FindingsTable
                     findings={analysis.findings}
                     selectedFindingId={selectedFinding?.id}
-                    onSelectFinding={setSelectedFinding}
+                    onSelectFinding={handleSelectFinding}
                     onSimulateFix={handleOpenSimulateFix}
                   />
                 </div>
@@ -184,35 +191,13 @@ export function App() {
                 />
               )}
 
-              {/* Tab: Graph Explorer Fullscreen */}
-              {currentTab === 'graph' && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h2 className="font-mono text-xs font-semibold text-[#17211F] uppercase tracking-wider">
-                        Agent access graph
-                      </h2>
-                      <p className="text-xs text-[#64716C] mt-0.5">
-                        Select a node or finding to trace an access path.
-                      </p>
-                    </div>
-                  </div>
-                  <GraphExplorer
-                    graphData={analysis.candidate_graph}
-                    highlightedNodeIds={selectedFinding?.path_node_ids ?? []}
-                    highlightedEdgeIds={selectedFinding?.path_edge_ids ?? []}
-                    title="Agent access paths"
-                  />
-                </div>
-              )}
-
               {/* Tab: Findings */}
               {currentTab === 'findings' && (
                 <div className="space-y-4">
                   <FindingsTable
                     findings={analysis.findings}
                     selectedFindingId={selectedFinding?.id}
-                    onSelectFinding={setSelectedFinding}
+                    onSelectFinding={handleSelectFinding}
                     onSimulateFix={handleOpenSimulateFix}
                   />
                 </div>
@@ -221,7 +206,7 @@ export function App() {
               {/* Tab: Policies */}
               {currentTab === 'policies' && <PolicyList />}
 
-              {/* Tab: CI Report & SARIF */}
+              {/* Tab: Reports & SARIF */}
               {currentTab === 'report' && <CIReportView analysis={analysis} />}
             </>
           ) : null}
@@ -230,8 +215,8 @@ export function App() {
 
       {/* Path Witness Detail Drawer */}
       <FindingDetailDrawer
-        finding={selectedFinding}
-        onClose={() => setSelectedFinding(null)}
+        finding={isDrawerOpen ? selectedFinding : null}
+        onClose={() => setIsDrawerOpen(false)}
         onSimulateFix={handleOpenSimulateFix}
       />
 

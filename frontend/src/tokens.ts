@@ -1,67 +1,54 @@
 /**
  * GraphGate CI — Central Design Tokens
- * Follows Garden Skills web-design-engineer specification:
- * Restrained data-first developer-security workbench.
+ * Clean, flat, enterprise developer-tool aesthetic (GitHub Security / Linear).
  */
 
 export const tokens = {
   colors: {
     // Canvas & Surfaces
-    canvas: '#F5F6F4',
+    canvas: '#FAFAFA',
     surface: '#FFFFFF',
-    surfaceSubtle: '#F9FAF9',
-    surfaceHover: '#F0F2F0',
-    surfaceActive: '#E8EBE9',
+    surfaceSubtle: '#F9FAFB',
+    surfaceHover: '#F3F4F6',
+    surfaceActive: '#F3F4F6',
 
     // Text & Content
-    textPrimary: '#17211F',
-    textSecondary: '#64716C',
-    textMuted: '#8A9691',
+    textPrimary: '#111827',
+    textSecondary: '#4B5563',
+    textMuted: '#6B7280',
     textInverse: '#FFFFFF',
 
     // Structural Borders
-    border: '#DFE5E1',
-    borderSubtle: '#EDF1EE',
-    borderStrong: '#C5CFC9',
+    border: '#E5E7EB',
+    borderSubtle: '#E5E7EB',
+    borderStrong: '#D1D5DB',
 
-    // Brand Accent (Deep Pine / Teal-Green)
-    brand: '#286A61',
-    brandHover: '#20554E',
-    brandSubtle: '#EAF3F1',
-    brandBorder: '#B2D5CE',
+    // Primary Interactive Accent (Neutral Ink)
+    brand: '#111827',
+    brandHover: '#1F2937',
+    brandSubtle: '#F3F4F6',
+    brandBorder: '#D1D5DB',
 
-    // Semantic Status Tokens
+    // Semantic Status Tokens (Color reserved for Blocked / Critical states)
     risk: {
-      base: '#B42318',
-      subtle: '#FEF3F2',
-      border: '#FECDCA',
-      text: '#912018',
-    },
-    warning: {
-      base: '#A15C07',
-      subtle: '#FEF7EC',
-      border: '#FEDF89',
-      text: '#824905',
-    },
-    success: {
-      base: '#16794B',
-      subtle: '#ECFDF3',
-      border: '#A6F4C5',
-      text: '#11613C',
+      base: '#B91C1C',
+      subtle: '#FEF2F2',
+      border: '#FECACA',
+      text: '#B91C1C',
     },
     neutral: {
-      base: '#9BA7A1',
-      subtle: '#F2F5F3',
-      border: '#D3DDD7',
-      text: '#505C57',
+      base: '#9CA3AF',
+      subtle: '#F3F4F6',
+      border: '#E5E7EB',
+      text: '#4B5563',
     },
   },
 
   radii: {
     xs: '4px',
-    sm: '6px',
-    md: '8px',
-    lg: '10px',
+    sm: '4px',
+    md: '4px',
+    lg: '4px',
   },
 
   typography: {

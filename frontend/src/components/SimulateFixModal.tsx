@@ -12,6 +12,11 @@ interface SimulateFixModalProps {
   onAppliedFix?: (remediatedCandidate: ConfigurationSnapshot) => void;
 }
 
+const sentenceCase = (val: string) => {
+  const spaced = val.replace(/_/g, ' ').toLowerCase();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+};
+
 export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
   scanId,
   candidateSnapshot,
@@ -47,26 +52,26 @@ export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 backdrop-blur-xs p-4 animate-in fade-in duration-150 select-none">
-      <div className="bg-white rounded-md border border-[#DFE5E1] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 p-4 animate-in fade-in duration-150 select-none">
+      <div className="bg-white rounded-[4px] border border-[#E5E7EB] shadow-modal w-full max-w-lg overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-5 py-4 bg-[#FBFBFA] border-b border-[#DFE5E1] flex items-center justify-between">
+        <div className="px-5 py-4 bg-[#FAFAFA] border-b border-[#E5E7EB] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="p-1.5 bg-teal-50 text-[#286A61] rounded border border-teal-200">
+            <span className="p-1.5 bg-white text-[#4B5563] rounded-[4px] border border-[#E5E7EB]">
               <Wrench size={15} />
             </span>
             <div>
-              <h3 className="font-mono text-xs font-semibold text-[#17211F] uppercase tracking-wider">
-                Counterfactual Remediation Simulator
+              <h3 className="font-sans text-sm font-semibold text-[#111827]">
+                Counterfactual remediation simulator
               </h3>
-              <p className="text-xs text-[#64716C]">
+              <p className="text-xs text-[#6B7280]">
                 Test breaking reachable paths in an isolated temporary graph
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded text-[#64716C] hover:text-[#17211F] hover:bg-[#F5F6F4] transition-colors cursor-pointer"
+            className="p-1 rounded-[4px] text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -75,17 +80,17 @@ export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
         {/* Body */}
         <div className="p-5 space-y-4 text-xs">
           <div>
-            <div className="font-mono font-semibold text-[#64716C] mb-2 uppercase text-[11px] tracking-wider">
-              Select Candidate Relationship to Sever:
+            <div className="font-sans font-medium text-[#4B5563] mb-2 text-xs">
+              Select relationship to sever
             </div>
-            <div className="space-y-2">
+            <div className="border border-[#E5E7EB] rounded-[4px] divide-y divide-[#E5E7EB]">
               {targets.map((tgt, idx) => (
                 <label
                   key={idx}
-                  className={`flex items-start gap-3 p-3.5 rounded border cursor-pointer transition-all ${
+                  className={`flex items-start gap-3 p-3.5 cursor-pointer transition-colors ${
                     selectedEdgeIdx === idx
-                      ? 'border-[#286A61] bg-teal-50/30 text-[#17211F]'
-                      : 'border-[#DFE5E1] bg-white text-[#17211F] hover:border-[#9BA7A1]'
+                      ? 'bg-[#F3F4F6] text-[#111827]'
+                      : 'bg-white text-[#111827] hover:bg-[#F9FAFB]'
                   }`}
                 >
                   <input
@@ -96,14 +101,14 @@ export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
                       setSelectedEdgeIdx(idx);
                       setResult(null);
                     }}
-                    className="mt-1 accent-[#286A61] focus:ring-0"
+                    className="mt-1 accent-[#111827] focus:ring-0"
                   />
                   <div className="flex-1">
-                    <div className="font-mono text-xs font-semibold text-[#286A61] mb-0.5 uppercase">
-                      {tgt.action.replace(/_/g, ' ')}
+                    <div className="font-sans text-xs font-semibold text-[#111827] mb-0.5">
+                      {sentenceCase(tgt.action)}
                     </div>
-                    <div className="text-xs text-[#17211F] leading-snug">{tgt.description}</div>
-                    <div className="mt-1.5 font-mono text-xs text-[#64716C] bg-[#F5F6F4] px-2 py-0.5 rounded inline-block border border-[#DFE5E1]">
+                    <div className="text-xs text-[#4B5563] leading-snug">{tgt.description}</div>
+                    <div className="mt-1.5 font-mono text-[11px] text-[#4B5563] bg-white px-2 py-0.5 rounded-[4px] inline-block border border-[#E5E7EB]">
                       ({tgt.edge[0]}) -[:{tgt.edge[1]}]-&gt; ({tgt.edge[2]})
                     </div>
                   </div>
@@ -117,55 +122,55 @@ export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
             <button
               onClick={handleSimulate}
               disabled={isLoading}
-              className="w-full py-2.5 px-4 bg-[#286A61] hover:bg-[#1f544c] text-white font-medium text-xs rounded flex items-center justify-center gap-2 shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+              className="w-full py-2.5 px-4 bg-[#111827] hover:bg-[#1F2937] text-white font-medium text-xs rounded-[4px] flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isLoading ? (
                 <>
                   <RefreshCw size={13} className="animate-spin" />
-                  <span>Executing Graph Simulation...</span>
+                  <span>Executing graph simulation...</span>
                 </>
               ) : (
                 <>
                   <Wrench size={13} />
-                  <span>Execute Counterfactual Simulation</span>
+                  <span>Execute counterfactual simulation</span>
                 </>
               )}
             </button>
           )}
 
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 text-[#B42318] rounded text-xs font-mono">
+            <div className="p-3 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-[4px] text-xs font-sans">
               {error}
             </div>
           )}
 
           {/* Result Block */}
           {result && (
-            <div className="space-y-3 p-4 rounded border border-emerald-200 bg-emerald-50/50 animate-in fade-in duration-200">
-              <div className="flex items-center gap-2 text-[#16794B] font-mono font-semibold text-xs">
-                <CheckCircle2 size={16} />
-                <span>COUNTERFACTUAL CONFIRMED: RISKY PATH ELIMINATED</span>
+            <div className="space-y-3 p-4 rounded-[4px] border border-[#E5E7EB] bg-[#FAFAFA] animate-in fade-in duration-200">
+              <div className="flex items-center gap-2 text-[#111827] font-sans font-semibold text-xs">
+                <CheckCircle2 size={15} className="text-[#4B5563]" />
+                <span>Counterfactual confirmed: risky path eliminated</span>
               </div>
-              <p className="text-[#17211F] text-xs font-mono leading-relaxed">
+              <p className="text-[#4B5563] text-xs font-sans leading-relaxed">
                 {result.explanation}
               </p>
 
-              <div className="grid grid-cols-2 gap-3 pt-1 font-mono">
-                <div className="bg-white p-3 rounded border border-[#DFE5E1]">
-                  <div className="text-[11px] uppercase text-[#64716C]">Before Fix</div>
-                  <div className="text-lg font-bold text-[#B42318]">
-                    {result.original_violation_count} Violation(s)
+              <div className="grid grid-cols-2 border border-[#E5E7EB] rounded-[4px] divide-x divide-[#E5E7EB] bg-white font-sans">
+                <div className="p-3">
+                  <div className="text-xs text-[#6B7280]">Before fix</div>
+                  <div className="text-lg font-semibold tabular-nums text-[#B91C1C]">
+                    {result.original_violation_count} violation(s)
                   </div>
                 </div>
-                <div className="bg-white p-3 rounded border border-emerald-200">
-                  <div className="text-[11px] uppercase text-[#64716C]">After Severance</div>
-                  <div className="text-lg font-bold text-[#16794B]">
-                    {result.remediated_violation_count} Violation(s)
+                <div className="p-3">
+                  <div className="text-xs text-[#6B7280]">After severance</div>
+                  <div className="text-lg font-semibold tabular-nums text-[#111827]">
+                    {result.remediated_violation_count} violation(s)
                   </div>
                 </div>
               </div>
 
-              <div className="text-xs font-mono text-[#64716C] pt-1">
+              <div className="text-xs font-sans text-[#6B7280]">
                 Evaluated on temporary in-memory snapshot. Declarative source files were not modified.
               </div>
             </div>
@@ -173,10 +178,10 @@ export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 bg-[#FBFBFA] border-t border-[#DFE5E1] flex items-center justify-between">
+        <div className="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#E5E7EB] flex items-center justify-between">
           <button
             onClick={onClose}
-            className="px-3.5 py-1.5 text-xs font-medium text-[#64716C] hover:text-[#17211F] transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 text-xs font-medium text-[#4B5563] hover:text-[#111827] transition-colors cursor-pointer"
           >
             Close
           </button>
@@ -184,7 +189,7 @@ export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
           {result && (
             <button
               onClick={onClose}
-              className="px-4 py-1.5 text-xs font-medium text-white bg-[#16794B] hover:bg-[#12633e] rounded transition-colors cursor-pointer"
+              className="px-4 py-1.5 text-xs font-medium text-white bg-[#111827] hover:bg-[#1F2937] rounded-[4px] transition-colors cursor-pointer"
             >
               Done
             </button>

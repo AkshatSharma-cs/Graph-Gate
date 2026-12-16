@@ -5,14 +5,15 @@
 
 @layer base {
   body {
-    background-color: #F5F6F4;
-    color: #17211F;
+    background-color: #FAFAFA;
+    color: #111827;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 14px;
     line-height: 1.5;
   }
 
   h1, h2, h3, h4 {
-    color: #17211F;
+    color: #111827;
     font-weight: 600;
   }
 
@@ -31,66 +32,78 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #DFE5E1;
+  background: #E5E7EB;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #C5CFC9;
+  background: #D1D5DB;
 }
 
-/* React Flow light workbench overrides */
+/* React Flow flat light workbench overrides */
 .react-flow__renderer {
-  background-color: #F5F6F4 !important;
+  background-color: #FAFAFA !important;
 }
 
 .react-flow__controls {
   background-color: #FFFFFF !important;
-  border: 1px solid #DFE5E1 !important;
-  border-radius: 6px !important;
-  box-shadow: 0 1px 4px rgba(23, 33, 31, 0.08) !important;
+  border: 1px solid #E5E7EB !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
   overflow: hidden;
 }
 
 .react-flow__controls-button {
   background-color: #FFFFFF !important;
-  border-bottom: 1px solid #EDF1EE !important;
-  fill: #64716C !important;
-  color: #64716C !important;
-  transition: all 0.15s ease;
+  border-bottom: 1px solid #E5E7EB !important;
+  fill: #6B7280 !important;
+  color: #6B7280 !important;
+  transition: background-color 0.15s ease, fill 0.15s ease;
 }
 
 .react-flow__controls-button:hover {
-  background-color: #F0F2F0 !important;
-  fill: #17211F !important;
+  background-color: #F3F4F6 !important;
+  fill: #111827 !important;
 }
 
 .react-flow__minimap {
   background-color: #FFFFFF !important;
-  border: 1px solid #DFE5E1 !important;
-  border-radius: 6px !important;
-  box-shadow: 0 1px 4px rgba(23, 33, 31, 0.06) !important;
+  border: 1px solid #E5E7EB !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
 }
 
 .react-flow__handle {
   width: 7px !important;
   height: 7px !important;
   background-color: #FFFFFF !important;
-  border: 1.5px solid #9BA7A1 !important;
+  border: 1.5px solid #9CA3AF !important;
   border-radius: 2px !important;
 }
 
-/* Restrained, solid risk edge without continuous glowing noise */
+/* Hide edge relationship labels until hovered */
+.react-flow__edge .react-flow__edge-textwrapper {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.react-flow__edge:hover .react-flow__edge-textwrapper,
+.react-flow__edge:focus-visible .react-flow__edge-textwrapper {
+  opacity: 1;
+}
+
+/* Clean solid risk edge */
 .risky-edge-path,
 .risky-edge-path path,
 .risky-edge-path .react-flow__edge-path {
-  stroke: #B42318 !important;
-  stroke-width: 2.5px !important;
+  stroke: #B91C1C !important;
+  stroke-width: 2px !important;
 }
 
 .safe-edge-path,
 .safe-edge-path path,
 .safe-edge-path .react-flow__edge-path {
-  stroke: #9BA7A1 !important;
+  stroke: #9CA3AF !important;
   stroke-width: 1.5px !important;
 }
 

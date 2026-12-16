@@ -11,7 +11,7 @@ import {
 } from '@xyflow/react';
 import { GraphData } from '../types';
 import { nodeTypes } from './CustomNodes';
-import { Eye, ShieldAlert, Layers } from 'lucide-react';
+import { Eye } from 'lucide-react';
 
 interface GraphExplorerProps {
   graphData: GraphData;
@@ -21,6 +21,8 @@ interface GraphExplorerProps {
   onNodeClick?: (nodeId: string, nodeData: any) => void;
 }
 
+const formatRelationship = (rel: string) => rel.toLowerCase().replace(/_/g, ' ');
+
 export const GraphExplorer: React.FC<GraphExplorerProps> = ({
   graphData,
   highlightedNodeIds = [],
@@ -29,6 +31,7 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
   onNodeClick,
 }) => {
   const [onlyRisky, setOnlyRisky] = useState(false);
+  const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
 
   // Layout calculation
   const { nodes, edges } = useMemo(() => {
@@ -73,12 +76,13 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
         id: n.id,
         type: n.node_type,
         position: {
-          x: col * 235 + 30,
-          y: rowIdx * 115 + 40,
+          x: col * 340 + 40,
+          y: rowIdx * 130 + 40,
         },
         data: {
           ...n.data,
           label: n.label,
+          nodeId: n.id,
         },
         selected: isNodeHighlighted,
         style: {
@@ -93,38 +97,39 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
       if (!visibleNodeIds.has(e.source) || !visibleNodeIds.has(e.target)) return;
 
       const isEdgeHighlighted = highlightedEdgeIds.includes(e.id) || e.is_risky;
-      const isMuted = hasHighlight && !isEdgeHighlighted;
+      const isHovered = hoveredEdgeId === e.id;
+      const isMuted = hasHighlight && !isEdgeHighlighted && !isHovered;
 
       flowEdges.push({
         id: e.id,
         source: e.source,
         target: e.target,
         animated: false,
-        zIndex: isEdgeHighlighted ? 10 : 1,
-        label: e.relationship,
+        zIndex: isHovered ? 1000 : isEdgeHighlighted ? 10 : 1,
+        label: formatRelationship(e.relationship),
         labelStyle: {
-          fontSize: '9px',
-          fontFamily: "'JetBrains Mono', monospace",
-          fontWeight: 600,
-          fill: isEdgeHighlighted ? '#B42318' : '#64716C',
+          fontSize: '11px',
+          fontFamily: "'Inter', sans-serif",
+          fontWeight: 500,
+          fill: isEdgeHighlighted ? '#B91C1C' : '#374151',
         },
         labelBgStyle: {
           fill: '#FFFFFF',
-          fillOpacity: 0.95,
-          stroke: isEdgeHighlighted ? '#B42318' : '#DFE5E1',
+          fillOpacity: 0.98,
+          stroke: isEdgeHighlighted ? '#FECACA' : '#E5E7EB',
           strokeWidth: 1,
         },
         labelBgPadding: [6, 3],
         labelBgBorderRadius: 4,
         style: {
-          stroke: isEdgeHighlighted ? '#B42318' : isMuted ? '#DFE5E1' : '#9BA7A1',
-          strokeWidth: isEdgeHighlighted ? 2.5 : 1.2,
+          stroke: isEdgeHighlighted ? '#B91C1C' : isMuted ? '#E5E7EB' : '#9CA3AF',
+          strokeWidth: isEdgeHighlighted ? 2 : 1.5,
           opacity: isMuted ? 0.35 : 1,
         },
         className: isEdgeHighlighted ? 'risky-edge-path' : '',
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: isEdgeHighlighted ? '#B42318' : isMuted ? '#DFE5E1' : '#9BA7A1',
+          color: isEdgeHighlighted ? '#B91C1C' : isMuted ? '#E5E7EB' : '#9CA3AF',
           width: 14,
           height: 14,
         },
@@ -132,36 +137,37 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
     });
 
     return { nodes: flowNodes, edges: flowEdges };
-  }, [graphData, highlightedNodeIds, highlightedEdgeIds, onlyRisky]);
+  }, [graphData, highlightedNodeIds, highlightedEdgeIds, onlyRisky, hoveredEdgeId]);
 
   return (
-    <div className="flex flex-col h-[520px] bg-[#F5F6F4] rounded-md border border-[#DFE5E1] shadow-xs overflow-hidden">
+    <div className="flex flex-col h-[520px] bg-[#FAFAFA] rounded-[4px] border border-[#E5E7EB] overflow-hidden">
       {/* Workbench Toolbar */}
-      <div className="flex items-center justify-between px-5 py-3 bg-white border-b border-[#DFE5E1] select-none">
+      <div className="flex items-center justify-between px-5 py-3 bg-white border-b border-[#E5E7EB] select-none">
         <div className="flex items-center gap-3">
-          <span className="font-mono text-xs text-[#17211F] font-semibold flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#286A61]"></span>
-            <span>{title}</span>
+          <span className="font-sans text-xs text-[#111827] font-semibold">
+            {title}
           </span>
-          <span className="text-xs text-[#64716C] font-mono">
-            [{nodes.length} nodes · {edges.length} edges]
+          <span className="text-xs text-[#6B7280] font-sans tabular-nums">
+            {nodes.length} nodes · {edges.length} edges
+          </span>
+          <span className="text-xs text-[#9CA3AF] hidden sm:inline">
+            Hover an edge to inspect relationship
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {highlightedNodeIds.length > 0 && (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-red-50 border border-red-200 text-[#B42318] rounded text-xs font-mono font-medium">
-              <span className="w-2 h-2 rounded-full bg-[#B42318]" />
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-[4px] text-xs font-sans font-medium">
               <span>Risk path</span>
             </div>
           )}
 
           <button
             onClick={() => setOnlyRisky(!onlyRisky)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[4px] border transition-colors cursor-pointer ${
               onlyRisky
-                ? 'bg-[#286A61] text-white border-[#286A61]'
-                : 'bg-white border-[#DFE5E1] text-[#17211F] hover:bg-[#F5F6F4]'
+                ? 'bg-[#111827] text-white border-[#111827]'
+                : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F9FAFB]'
             }`}
           >
             <Eye size={13} />
@@ -171,24 +177,26 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
       </div>
 
       {/* React Flow Canvas */}
-      <div className="flex-1 w-full h-full relative bg-[#F5F6F4]">
+      <div className="flex-1 w-full h-full relative bg-[#FAFAFA]">
         <ReactFlow
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}
           onNodeClick={(_, node) => onNodeClick && onNodeClick(node.id, node.data)}
+          onEdgeMouseEnter={(_, edge) => setHoveredEdgeId(edge.id)}
+          onEdgeMouseLeave={() => setHoveredEdgeId(null)}
           fitView
-          fitViewOptions={{ padding: 0.15 }}
+          fitViewOptions={{ padding: 0.12 }}
           minZoom={0.2}
           maxZoom={1.5}
           proOptions={{ hideAttribution: true }}
         >
-          <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="#DFE5E1" />
+          <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="#E5E7EB" />
           <Controls showInteractive={false} />
           <MiniMap
-            nodeStrokeColor="#DFE5E1"
+            nodeStrokeColor="#E5E7EB"
             nodeColor="#FFFFFF"
-            maskColor="rgba(245, 246, 244, 0.75)"
+            maskColor="rgba(250, 250, 250, 0.75)"
           />
         </ReactFlow>
       </div>

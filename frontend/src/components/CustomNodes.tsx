@@ -1,149 +1,149 @@
 import React, { memo } from 'react';
 import { Handle, Position } from '@xyflow/react';
 
+const sentenceCase = (val?: string) => {
+  if (!val) return '';
+  const spaced = val.replace(/_/g, ' ').toLowerCase();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+};
+
 export const AgentNode = memo(({ data, selected }: any) => (
   <div
-    className={`px-3 py-2.5 rounded bg-white border transition-all w-[180px] max-w-[180px] shadow-xs ${
+    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
       selected
-        ? 'border-[#286A61] ring-2 ring-[#286A61]/20'
-        : 'border-[#DFE5E1] hover:border-[#9BA7A1]'
+        ? 'border-[#111827] ring-1 ring-[#111827]/20'
+        : 'border-[#E5E7EB] hover:border-[#D1D5DB]'
     }`}
   >
-    <Handle type="target" position={Position.Left} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
+    <Handle type="target" position={Position.Left} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
     <div className="flex items-center justify-between gap-2 mb-1">
-      <div className="flex items-center gap-1.5">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#286A61]"></span>
-        <span className="text-[11px] font-mono tracking-wider uppercase text-[#64716C]">Agent</span>
-      </div>
+      <span className="text-xs font-sans font-medium text-[#6B7280]">Agent</span>
       {data.framework && (
-        <span className="text-[10px] font-mono px-1.5 py-0.5 bg-[#F5F6F4] text-[#64716C] rounded border border-[#DFE5E1]">
+        <span className="text-[11px] font-sans px-1.5 py-0.5 bg-white text-[#4B5563] rounded-[4px] border border-[#E5E7EB]">
           {data.framework}
         </span>
       )}
     </div>
-    <div className="font-sans font-semibold text-xs text-[#17211F] truncate" title={data.label}>{data.label}</div>
-    <Handle type="source" position={Position.Right} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
+    <div className="font-sans font-semibold text-xs text-[#111827] leading-snug break-words">
+      {data.label}
+    </div>
+    {data.nodeId && data.nodeId !== data.label && (
+      <div className="font-mono text-[11px] text-[#6B7280] mt-0.5 break-all">{data.nodeId}</div>
+    )}
+    <Handle type="source" position={Position.Right} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
   </div>
 ));
 
 export const AgentContextNode = memo(({ data, selected }: any) => (
   <div
-    className={`px-3 py-2.5 rounded bg-white border transition-all w-[180px] max-w-[180px] shadow-xs ${
+    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
       selected
-        ? 'border-[#286A61] ring-2 ring-[#286A61]/20'
-        : 'border-[#DFE5E1] hover:border-[#9BA7A1]'
+        ? 'border-[#111827] ring-1 ring-[#111827]/20'
+        : 'border-[#E5E7EB] hover:border-[#D1D5DB]'
     }`}
   >
-    <Handle type="target" position={Position.Left} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
+    <Handle type="target" position={Position.Left} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
     <div className="flex items-center justify-between gap-2 mb-1">
-      <div className="flex items-center gap-1.5">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#64716C]"></span>
-        <span className="text-[11px] font-mono tracking-wider uppercase text-[#64716C]">Context</span>
-      </div>
-      <span className="text-[10px] font-mono px-1.5 py-0.5 bg-slate-50 text-[#64716C] rounded border border-slate-200">
-        shared
+      <span className="text-xs font-sans font-medium text-[#6B7280]">Context</span>
+      <span className="text-[11px] font-sans px-1.5 py-0.5 bg-white text-[#4B5563] rounded-[4px] border border-[#E5E7EB]">
+        {data.is_shared === false ? 'Isolated' : 'Shared'}
       </span>
     </div>
-    <div className="font-sans font-semibold text-xs text-[#17211F] truncate" title={data.label}>{data.label}</div>
-    <Handle type="source" position={Position.Right} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
+    <div className="font-sans font-semibold text-xs text-[#111827] leading-snug break-words">
+      {data.label}
+    </div>
+    {data.nodeId && data.nodeId !== data.label && (
+      <div className="font-mono text-[11px] text-[#6B7280] mt-0.5 break-all">{data.nodeId}</div>
+    )}
+    <Handle type="source" position={Position.Right} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
   </div>
 ));
 
-export const ToolNode = memo(({ data, selected }: any) => {
-  const isSend = data.kind === 'send';
-  return (
-    <div
-      className={`px-3 py-2.5 rounded bg-white border transition-all w-[180px] max-w-[180px] shadow-xs ${
-        selected
-          ? 'border-[#286A61] ring-2 ring-[#286A61]/20'
-          : 'border-[#DFE5E1] hover:border-[#9BA7A1]'
-      }`}
-    >
-      <Handle type="target" position={Position.Left} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
-      <div className="flex items-center justify-between gap-2 mb-1">
-        <div className="flex items-center gap-1.5">
-          <span className={`w-1.5 h-1.5 rounded-full ${isSend ? 'bg-[#A15C07]' : 'bg-[#286A61]'}`}></span>
-          <span className="text-[11px] font-mono tracking-wider uppercase text-[#64716C]">Tool</span>
-        </div>
-        <span
-          className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border ${
-            isSend
-              ? 'bg-amber-50 text-[#A15C07] border-amber-200'
-              : 'bg-teal-50 text-[#286A61] border-teal-200'
-          }`}
-        >
-          {data.kind || 'tool'}
-        </span>
-      </div>
-      <div className="font-sans font-semibold text-xs text-[#17211F] truncate" title={data.label}>{data.label}</div>
-      <Handle type="source" position={Position.Right} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
+export const ToolNode = memo(({ data, selected }: any) => (
+  <div
+    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
+      selected
+        ? 'border-[#111827] ring-1 ring-[#111827]/20'
+        : 'border-[#E5E7EB] hover:border-[#D1D5DB]'
+    }`}
+  >
+    <Handle type="target" position={Position.Left} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
+    <div className="flex items-center justify-between gap-2 mb-1">
+      <span className="text-xs font-sans font-medium text-[#6B7280]">Tool</span>
+      <span className="text-[11px] font-sans px-1.5 py-0.5 rounded-[4px] bg-white text-[#4B5563] border border-[#E5E7EB]">
+        {sentenceCase(data.kind || 'tool')}
+      </span>
     </div>
-  );
-});
+    <div className="font-sans font-semibold text-xs text-[#111827] leading-snug break-words">
+      {data.label}
+    </div>
+    {data.nodeId && data.nodeId !== data.label && (
+      <div className="font-mono text-[11px] text-[#6B7280] mt-0.5 break-all">{data.nodeId}</div>
+    )}
+    <Handle type="source" position={Position.Right} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
+  </div>
+));
 
 export const IdentityNode = memo(({ data, selected }: any) => (
   <div
-    className={`px-3 py-2.5 rounded bg-white border transition-all w-[180px] max-w-[180px] shadow-xs ${
+    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
       selected
-        ? 'border-[#A15C07] ring-2 ring-[#A15C07]/20'
-        : 'border-[#DFE5E1] hover:border-[#9BA7A1]'
+        ? 'border-[#111827] ring-1 ring-[#111827]/20'
+        : 'border-[#E5E7EB] hover:border-[#D1D5DB]'
     }`}
   >
-    <Handle type="target" position={Position.Left} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
+    <Handle type="target" position={Position.Left} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
     <div className="flex items-center justify-between gap-2 mb-1">
-      <div className="flex items-center gap-1.5">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#A15C07]"></span>
-        <span className="text-[11px] font-mono tracking-wider uppercase text-[#64716C]">Identity</span>
-      </div>
-      <span className="text-[10px] font-mono px-1.5 py-0.5 bg-amber-50 text-[#A15C07] rounded border border-amber-200">
-        {data.principal_type || 'service_account'}
+      <span className="text-xs font-sans font-medium text-[#6B7280]">Identity</span>
+      <span className="text-[11px] font-sans px-1.5 py-0.5 bg-white text-[#4B5563] rounded-[4px] border border-[#E5E7EB]">
+        {sentenceCase(data.principal_type || 'service_account')}
       </span>
     </div>
-    <div className="font-sans font-semibold text-xs text-[#17211F] truncate" title={data.label}>{data.label}</div>
-    <Handle type="source" position={Position.Right} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
+    <div className="font-sans font-semibold text-xs text-[#111827] leading-snug break-words">
+      {data.label}
+    </div>
+    {data.nodeId && data.nodeId !== data.label && (
+      <div className="font-mono text-[11px] text-[#6B7280] mt-0.5 break-all">{data.nodeId}</div>
+    )}
+    <Handle type="source" position={Position.Right} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
   </div>
 ));
 
 export const ResourceNode = memo(({ data, selected }: any) => {
   const isRestricted = data.classification === 'restricted';
-  const isConfidential = data.classification === 'confidential';
 
   return (
     <div
-      className={`px-3 py-2.5 rounded bg-white border transition-all w-[180px] max-w-[180px] shadow-xs ${
+      className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
         selected
-          ? 'border-[#B42318] ring-2 ring-[#B42318]/20'
+          ? isRestricted
+            ? 'border-[#B91C1C] ring-1 ring-[#B91C1C]/20'
+            : 'border-[#111827] ring-1 ring-[#111827]/20'
           : isRestricted
-          ? 'border-red-300 hover:border-[#B42318]'
-          : isConfidential
-          ? 'border-amber-300 hover:border-[#A15C07]'
-          : 'border-[#DFE5E1] hover:border-[#9BA7A1]'
+          ? 'border-[#FECACA] hover:border-[#B91C1C]'
+          : 'border-[#E5E7EB] hover:border-[#D1D5DB]'
       }`}
     >
-      <Handle type="target" position={Position.Left} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
+      <Handle type="target" position={Position.Left} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
       <div className="flex items-center justify-between gap-2 mb-1">
-        <div className="flex items-center gap-1.5">
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isRestricted ? 'bg-[#B42318]' : isConfidential ? 'bg-[#A15C07]' : 'bg-[#64716C]'
-            }`}
-          ></span>
-          <span className="text-[11px] font-mono tracking-wider uppercase text-[#64716C]">Source</span>
-        </div>
+        <span className="text-xs font-sans font-medium text-[#6B7280]">Source</span>
         <span
-          className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border font-medium ${
+          className={`text-[11px] font-sans px-1.5 py-0.5 rounded-[4px] border font-medium ${
             isRestricted
-              ? 'bg-red-50 text-[#B42318] border-red-200'
-              : isConfidential
-              ? 'bg-amber-50 text-[#A15C07] border-amber-200'
-              : 'bg-[#F5F6F4] text-[#64716C] border-[#DFE5E1]'
+              ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
+              : 'bg-white text-[#4B5563] border-[#E5E7EB]'
           }`}
         >
-          {data.classification || 'unknown'}
+          {sentenceCase(data.classification || 'unknown')}
         </span>
       </div>
-      <div className="font-mono font-semibold text-xs text-[#17211F] truncate" title={data.label}>{data.label}</div>
-      <Handle type="source" position={Position.Right} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
+      <div className="font-sans font-semibold text-xs text-[#111827] leading-snug break-words">
+        {data.label}
+      </div>
+      {data.nodeId && data.nodeId !== data.label && (
+        <div className="font-mono text-[11px] text-[#6B7280] mt-0.5 break-all">{data.nodeId}</div>
+      )}
+      <Handle type="source" position={Position.Right} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
     </div>
   );
 });
@@ -153,46 +153,58 @@ export const DestinationNode = memo(({ data, selected }: any) => {
 
   return (
     <div
-      className={`px-3 py-2.5 rounded bg-white border transition-all w-[180px] max-w-[180px] shadow-xs ${
+      className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
         selected
-          ? 'border-[#B42318] ring-2 ring-[#B42318]/20'
+          ? isExternal
+            ? 'border-[#B91C1C] ring-1 ring-[#B91C1C]/20'
+            : 'border-[#111827] ring-1 ring-[#111827]/20'
           : isExternal
-          ? 'border-red-300 hover:border-[#B42318]'
-          : 'border-emerald-300 hover:border-[#16794B]'
+          ? 'border-[#FECACA] hover:border-[#B91C1C]'
+          : 'border-[#E5E7EB] hover:border-[#D1D5DB]'
       }`}
     >
-      <Handle type="target" position={Position.Left} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
+      <Handle type="target" position={Position.Left} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
       <div className="flex items-center justify-between gap-2 mb-1">
-        <div className="flex items-center gap-1.5">
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${isExternal ? 'bg-[#B42318]' : 'bg-[#16794B]'}`}
-          ></span>
-          <span className="text-[11px] font-mono tracking-wider uppercase text-[#64716C]">Sink</span>
-        </div>
+        <span className="text-xs font-sans font-medium text-[#6B7280]">Sink</span>
         <span
-          className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border font-medium ${
+          className={`text-[11px] font-sans px-1.5 py-0.5 rounded-[4px] border font-medium ${
             isExternal
-              ? 'bg-red-50 text-[#B42318] border-red-200'
-              : 'bg-emerald-50 text-[#16794B] border-emerald-200'
+              ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
+              : 'bg-white text-[#4B5563] border-[#E5E7EB]'
           }`}
         >
-          {data.trust || 'external'}
+          {sentenceCase(data.trust || 'external')}
         </span>
       </div>
-      <div className="font-mono font-semibold text-xs text-[#17211F] truncate" title={data.label}>{data.label}</div>
-      <Handle type="source" position={Position.Right} className="!bg-white !w-2.5 !h-2.5 !border-2 !border-[#9BA7A1]" />
+      <div className="font-sans font-semibold text-xs text-[#111827] leading-snug break-words">
+        {data.label}
+      </div>
+      {data.nodeId && data.nodeId !== data.label && (
+        <div className="font-mono text-[11px] text-[#6B7280] mt-0.5 break-all">{data.nodeId}</div>
+      )}
+      <Handle type="source" position={Position.Right} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
     </div>
   );
 });
 
-export const DataClassNode = memo(({ data }: any) => (
-  <div className="px-2.5 py-1.5 rounded bg-[#F5F6F4] border border-[#DFE5E1] text-[#64716C] flex items-center justify-between gap-1.5 text-[11px] font-mono shadow-2xs w-[140px] max-w-[140px]">
-    <Handle type="target" position={Position.Left} className="!bg-white !w-2 !h-2 !border !border-[#9BA7A1]" />
-    <span className="text-[#64716C]">CLASS:</span>
-    <span className="font-semibold text-[#17211F] uppercase truncate" title={data.label}>{data.label}</span>
-    <Handle type="source" position={Position.Right} className="!bg-white !w-2 !h-2 !border !border-[#9BA7A1]" />
-  </div>
-));
+export const DataClassNode = memo(({ data }: any) => {
+  const isRestricted = (data.level || data.label || '').toLowerCase() === 'restricted';
+
+  return (
+    <div
+      className={`px-3.5 py-2 rounded-[4px] bg-white border flex items-center justify-between gap-2 text-xs font-sans min-w-[190px] w-auto ${
+        isRestricted ? 'border-[#FECACA]' : 'border-[#E5E7EB]'
+      }`}
+    >
+      <Handle type="target" position={Position.Left} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
+      <span className="text-[#6B7280]">Class</span>
+      <span className={`font-medium ${isRestricted ? 'text-[#B91C1C]' : 'text-[#111827]'}`}>
+        {sentenceCase(data.level || data.label)}
+      </span>
+      <Handle type="source" position={Position.Right} className="!bg-white !w-2 !h-2 !border !border-[#9CA3AF]" />
+    </div>
+  );
+});
 
 export const nodeTypes = {
   Agent: AgentNode,
