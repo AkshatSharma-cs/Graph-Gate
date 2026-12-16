@@ -57,7 +57,7 @@ To adopt the example workflow, copy [graphgate-example.yml](.github/workflows/gr
 - React, TypeScript, Vite, React Flow
 - Docker image builds the frontend and serves it with FastAPI.
 
-Deploy with the included [Render configuration](render.yaml) or `Dockerfile`. The service binds to `0.0.0.0:$PORT` and uses the in-memory engine unless `FALKORDB_HOST` is configured. No persistent disk is needed for analysis. Scan history is held in process memory and resets when the service restarts. This repository configuration is ready for Render; a live deployment was not verified in this session.
+The [public Render site](https://graph-gate.onrender.com) was verified on 2026-12-16: the home page returned HTTP 200, `/api/health` reported `healthy` with the `in_memory` engine, and the live risky, safe, and remediated analysis examples returned the expected results. The service uses the existing free Render web service and URL. Deploy with the included [Render configuration](render.yaml) or [Dockerfile](Dockerfile). The service binds to `0.0.0.0:$PORT`. No persistent disk is needed for analysis. Scan history is held in process memory and resets when the service restarts.
 
 ## Tests
 
