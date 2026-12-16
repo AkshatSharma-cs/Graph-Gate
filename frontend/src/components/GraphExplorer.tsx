@@ -76,7 +76,7 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
         id: n.id,
         type: n.node_type,
         position: {
-          x: col * 340 + 40,
+          x: col * 380 + 40,
           y: rowIdx * 130 + 40,
         },
         data: {
@@ -106,6 +106,7 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
         target: e.target,
         animated: false,
         zIndex: isHovered ? 1000 : isEdgeHighlighted ? 10 : 1,
+        focusable: true,
         label: formatRelationship(e.relationship),
         labelStyle: {
           fontSize: '11px',
@@ -140,7 +141,7 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
   }, [graphData, highlightedNodeIds, highlightedEdgeIds, onlyRisky, hoveredEdgeId]);
 
   return (
-    <div className="flex flex-col h-[520px] bg-[#FAFAFA] rounded-[4px] border border-[#E5E7EB] overflow-hidden">
+    <section aria-label={title} className="flex flex-col h-[460px] sm:h-[520px] bg-[#FAFAFA] border border-[#E5E7EB] overflow-hidden">
       {/* Workbench Toolbar */}
       <div className="flex items-center justify-between px-5 py-3 bg-white border-b border-[#E5E7EB] select-none">
         <div className="flex items-center gap-3">
@@ -181,6 +182,7 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
         <ReactFlow
           nodes={nodes}
           edges={edges}
+          edgesFocusable
           nodeTypes={nodeTypes}
           onNodeClick={(_, node) => onNodeClick && onNodeClick(node.id, node.data)}
           onEdgeMouseEnter={(_, edge) => setHoveredEdgeId(edge.id)}
@@ -200,6 +202,6 @@ export const GraphExplorer: React.FC<GraphExplorerProps> = ({
           />
         </ReactFlow>
       </div>
-    </div>
+    </section>
   );
 };

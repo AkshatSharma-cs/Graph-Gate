@@ -117,7 +117,7 @@ export function App() {
   const activeScenario = scenarios.find(s => s.id === activeScenarioId);
 
   return (
-    <div className="flex h-screen bg-[#FAFAFA] text-[#111827] overflow-hidden selection:bg-[#E5E7EB] select-none font-sans">
+    <div className="app-shell flex h-screen bg-[#FAFAFA] text-[#111827] overflow-hidden selection:bg-[#E5E7EB] select-none font-sans">
       {/* Navigation Rail */}
       <Sidebar
         currentTab={currentTab}
@@ -139,7 +139,7 @@ export function App() {
         />
 
         {/* Workbench Content */}
-        <main className="flex-1 overflow-y-auto p-6 space-y-6">
+        <main className="app-main flex-1 overflow-y-auto p-3 sm:p-6 space-y-6">
           {error && (
             <div className="p-3.5 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-[4px] text-xs font-sans flex items-center gap-2">
               <AlertCircle size={16} />
@@ -158,14 +158,25 @@ export function App() {
             <>
               {/* Merged Overview & Graph View */}
               {currentTab === 'overview' && (
-                <div className="space-y-6">
-                  {/* Integrated Telemetry Strip */}
+                <div className="space-y-5">
                   <KPICards
                     summary={analysis.summary}
                     ciStatus={analysis.ci_status}
                   />
 
-                  {/* Agent Access Graph */}
+                  <section aria-labelledby="findings-heading" className="space-y-3">
+                    <div className="flex items-baseline justify-between border-b border-[#E5E7EB] pb-2">
+                      <h2 id="findings-heading" className="text-[15px] font-semibold text-[#111827]">Key findings</h2>
+                      <span className="text-xs text-[#6B7280]">{analysis.findings.length} total</span>
+                    </div>
+                    <FindingsTable
+                      findings={analysis.findings}
+                      selectedFindingId={selectedFinding?.id}
+                      onSelectFinding={handleSelectFinding}
+                      onSimulateFix={handleOpenSimulateFix}
+                    />
+                  </section>
+
                   <GraphExplorer
                     graphData={analysis.candidate_graph}
                     highlightedNodeIds={selectedFinding?.path_node_ids ?? []}
@@ -173,13 +184,6 @@ export function App() {
                     title="Agent access paths"
                   />
 
-                  {/* Security Audit Table */}
-                  <FindingsTable
-                    findings={analysis.findings}
-                    selectedFindingId={selectedFinding?.id}
-                    onSelectFinding={handleSelectFinding}
-                    onSimulateFix={handleOpenSimulateFix}
-                  />
                 </div>
               )}
 

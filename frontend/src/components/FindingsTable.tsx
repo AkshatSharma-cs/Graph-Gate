@@ -40,7 +40,7 @@ export const FindingsTable: React.FC<FindingsTableProps> = ({
     switch (status) {
       case 'new':
         return (
-          <span className="text-[11px] font-sans font-medium px-2 py-0.5 rounded-[4px] bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+          <span className="text-[11px] font-sans text-[#4B5563] px-1.5 py-0.5 rounded-[4px] bg-[#F9FAFB] border border-[#E5E7EB]">
             New
           </span>
         );

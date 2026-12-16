@@ -9,7 +9,7 @@ const sentenceCase = (val?: string) => {
 
 export const AgentNode = memo(({ data, selected }: any) => (
   <div
-    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
+    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[290px] ${
       selected
         ? 'border-[#111827] ring-1 ring-[#111827]/20'
         : 'border-[#E5E7EB] hover:border-[#D1D5DB]'
@@ -36,7 +36,7 @@ export const AgentNode = memo(({ data, selected }: any) => (
 
 export const AgentContextNode = memo(({ data, selected }: any) => (
   <div
-    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
+    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[290px] ${
       selected
         ? 'border-[#111827] ring-1 ring-[#111827]/20'
         : 'border-[#E5E7EB] hover:border-[#D1D5DB]'
@@ -61,7 +61,7 @@ export const AgentContextNode = memo(({ data, selected }: any) => (
 
 export const ToolNode = memo(({ data, selected }: any) => (
   <div
-    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
+    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[290px] ${
       selected
         ? 'border-[#111827] ring-1 ring-[#111827]/20'
         : 'border-[#E5E7EB] hover:border-[#D1D5DB]'
@@ -86,7 +86,7 @@ export const ToolNode = memo(({ data, selected }: any) => (
 
 export const IdentityNode = memo(({ data, selected }: any) => (
   <div
-    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
+    className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[290px] ${
       selected
         ? 'border-[#111827] ring-1 ring-[#111827]/20'
         : 'border-[#E5E7EB] hover:border-[#D1D5DB]'
@@ -114,7 +114,7 @@ export const ResourceNode = memo(({ data, selected }: any) => {
 
   return (
     <div
-      className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
+      className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[290px] ${
         selected
           ? isRestricted
             ? 'border-[#B91C1C] ring-1 ring-[#B91C1C]/20'
@@ -153,7 +153,7 @@ export const DestinationNode = memo(({ data, selected }: any) => {
 
   return (
     <div
-      className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[260px] ${
+      className={`px-3.5 py-2.5 rounded-[4px] bg-white border transition-colors w-[290px] ${
         selected
           ? isExternal
             ? 'border-[#B91C1C] ring-1 ring-[#B91C1C]/20'

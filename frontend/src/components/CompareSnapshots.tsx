@@ -35,7 +35,7 @@ export const CompareSnapshots: React.FC<CompareSnapshotsProps> = ({ baseline, ca
           </span>
           <div>
             <h3 className="font-sans text-sm font-semibold text-[#111827]">
-              Declarative capability delta
+              Configuration comparison
             </h3>
             <p className="text-xs text-[#6B7280] mt-0.5">
               Comparing toolchain registrations, identity permissions, and egress sinks
@@ -139,7 +139,7 @@ export const CompareSnapshots: React.FC<CompareSnapshotsProps> = ({ baseline, ca
         <div className="bg-white rounded-[4px] border border-[#E5E7EB] overflow-hidden flex flex-col">
           <div className="px-4 py-3 bg-[#FAFAFA] border-b border-[#E5E7EB] flex items-center justify-between font-sans">
             <span className="text-xs font-semibold text-[#111827]">Candidate (PR #42)</span>
-            <span className="text-xs text-[#6B7280] font-medium">Delta evaluated</span>
+            <span className="text-xs text-[#6B7280] font-medium">Compared against baseline</span>
           </div>
 
           <div className="text-xs flex-1 divide-y divide-[#E5E7EB]">

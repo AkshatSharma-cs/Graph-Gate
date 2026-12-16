@@ -78,7 +78,7 @@ export const KPICards: React.FC<KPICardsProps> = ({ summary, ciStatus }) => {
         <div className="p-4">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-sans font-medium text-[#6B7280]">Pre-existing</span>
-            <span className="text-[11px] font-sans font-medium px-2 py-0.5 rounded-[4px] bg-white text-[#4B5563] border border-[#E5E7EB]">
+            <span className="text-[11px] font-sans text-[#6B7280]">
               Unchanged
             </span>
           </div>

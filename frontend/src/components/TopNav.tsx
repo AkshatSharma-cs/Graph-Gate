@@ -47,9 +47,9 @@ export const TopNav: React.FC<TopNavProps> = ({
   };
 
   return (
-    <header className="h-[54px] bg-white border-b border-[#E5E7EB] px-5 flex items-center justify-between shrink-0 select-none z-10">
+    <header className="app-topnav min-h-[54px] bg-white border-b border-[#E5E7EB] px-3 sm:px-5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0 select-none z-10">
       {/* Left: Scenario Selector */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <div className="flex items-center gap-1.5 text-xs font-medium text-[#6B7280]">
           <GitPullRequest size={14} className="text-[#4B5563]" />
           <span>Example:</span>
@@ -59,7 +59,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           <select
             value={activeScenarioId}
             onChange={(e) => onSelectScenario(e.target.value)}
-            className="text-xs font-medium text-[#111827] bg-white hover:bg-[#F9FAFB] border border-[#E5E7EB] hover:border-[#D1D5DB] rounded-[4px] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#111827] focus:border-[#111827] cursor-pointer appearance-none pr-8 max-w-sm truncate transition-colors"
+            className="text-xs font-medium text-[#111827] bg-white hover:bg-[#F9FAFB] border border-[#E5E7EB] hover:border-[#D1D5DB] rounded-[4px] px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#111827] focus:border-[#111827] cursor-pointer appearance-none pr-8 w-[min(58vw,320px)] sm:w-auto sm:max-w-sm truncate transition-colors"
           >
             {scenarios.map((s) => (
               <option key={s.id} value={s.id} className="text-[#111827] bg-white">
@@ -75,7 +75,7 @@ export const TopNav: React.FC<TopNavProps> = ({
       </div>
 
       {/* Right: Authoritative CI Status & Re-Run Trigger */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3">
         {getStatusBadge()}
 
         <button

@@ -107,6 +107,48 @@
   stroke-width: 1.5px !important;
 }
 
+.markdown-report {
+  color: #374151;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.markdown-report > :first-child { margin-top: 0; }
+.report-h1, .report-h2, .report-h3, .report-h4 {
+  color: #111827;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.report-h1 { font-size: 20px; padding-bottom: 8px; border-bottom: 1px solid #E5E7EB; margin: 4px 0 14px; }
+.report-h2 { font-size: 16px; padding-bottom: 6px; border-bottom: 1px solid #E5E7EB; margin: 24px 0 12px; }
+.report-h3 { font-size: 14px; margin: 20px 0 8px; }
+.report-h4 { font-size: 13px; margin: 16px 0 6px; }
+.report-paragraph { margin: 10px 0; }
+.report-list { padding-left: 22px; margin: 10px 0; }
+.report-list-unordered { list-style: disc; }
+.report-list-ordered { list-style: decimal; }
+.report-list-item { padding-left: 2px; margin: 4px 0; }
+.report-list .report-list { margin: 4px 0; }
+.report-quote { border-left: 2px solid #D1D5DB; padding: 2px 0 2px 14px; margin: 14px 0; color: #4B5563; }
+.report-rule { border: 0; border-top: 1px solid #E5E7EB; margin: 20px 0; }
+.report-inline-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-size: 12px; background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 4px; padding: 1px 4px; color: #111827; }
+.report-code-block { overflow-x: auto; max-width: 100%; margin: 14px 0; padding: 14px; background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 4px; line-height: 1.55; }
+.report-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-size: 12px; white-space: pre; }
+.report-table-scroll { max-width: 100%; overflow-x: auto; margin: 14px 0; border: 1px solid #E5E7EB; border-radius: 4px; }
+.report-table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 12px; }
+.report-table-heading, .report-table-cell { text-align: left; padding: 8px 12px; border-bottom: 1px solid #E5E7EB; vertical-align: top; }
+.report-table-heading { background: #F9FAFB; color: #111827; font-weight: 600; }
+.report-table-cell { color: #4B5563; }
+.report-link { color: #111827; text-decoration: underline; text-decoration-color: #9CA3AF; text-underline-offset: 2px; }
+.report-link:hover { text-decoration-color: #111827; }
+.report-code-block code { font-family: inherit; }
+
+@media (max-width: 639px) {
+  .app-shell, .app-main { min-width: 0; }
+  .app-topnav { align-items: stretch; }
+  .markdown-report { font-size: 13px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
