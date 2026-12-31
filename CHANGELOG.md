@@ -2,6 +2,8 @@
 
 ## 1.0.0rc1 · Release candidate
 
+- Distribute the application and standalone skill under the [MIT License](LICENSE). The [GitHub pre-release](https://github.com/AkshatSharma-cs/Graph-Gate/releases/tag/v1.0.0-rc.1) provides the wheel, Python source archive, skill ZIP and SHA-256 manifest.
+
 - Prevent snapshot and report file collisions, reject mismatched auto-detected proposals and validate individual list reversions.
 - Synchronize application, package and SARIF versions and include frontend notices in the wheel and source distribution.
 - Add the GraphGate agent skill, portable examples, repeatable ZIP build and installed workflow checks.

@@ -1,41 +1,71 @@
-# GraphGate listing draft
+# Agensi submission
 
-## Recommended title
+## Title
 
-GraphGate — Review agent configuration changes
+GraphGate — Review Agent Configuration Changes
 
 ## Short description
 
-Compare two local agent configurations, understand which declarations changed and preview a replacement before approving it. Requires the GraphGate CLI.
+Compare two local agent configurations and see which declarations changed before approving a replacement. Requires the separate GraphGate CLI.
 
 ## Full description
 
-GraphGate helps developers and maintainers review GraphGate snapshots and shared Claude Code project settings. Ask your agent to check a proposed JSON file, explain the declared relationships or summarize the difference between two versions. Use the local editor to inspect fields and review a native capability graph.
+Use GraphGate to check a proposed change to an agent’s tools or shared Claude Code project settings. Ask for a plain-language summary, open the local editor for a closer look, or preview restoring a backup.
 
-A comparison leaves the files untouched. If you decide to replace a file, the skill asks for explicit approval of the preview. The CLI checks the reviewed inputs and keeps a sibling backup. Restoring a backup has its own preview and approval.
+A preview leaves both files intact. Before a save or restore, the skill asks you to approve the specific revision. The CLI checks both files against the preview and creates a sibling backup before replacing the target.
+
+## Capabilities
+
+- Validate JSON structure and native references.
+- Compare configuration fields and ordered permission lists.
+- Open the local editor to inspect declared native relationships and applicable checks.
+- Preview, approve and recover local changes.
+
+## Prerequisites
+
+Python 3.11 or later, the separate GraphGate 1.0.0rc1 CLI and an agent with permission to run local commands. No Node.js or paid Agensi tools are required.
+
+## Installation guidance
+
+Follow the installation reference included with the skill. Verify the downloaded wheel against its checksum before installing it. Run `graphgate --version` in the agent’s shell. If the command is missing, check the active environment or PATH.
 
 ## Example requests
 
-- “Validate this snapshot and explain any missing references.”
-- “Which permission declarations changed between these two project settings files?”
+- “Check this snapshot for missing tool references.”
+- “Which Claude permission rules changed?”
 - “Open the editor so I can review the graph.”
-- “Preview restoring this backup. Leave my current file untouched.”
+- “Preview restoring this backup. Leave the current file untouched.”
 
-## Requirements and limits
+## Supported formats
 
-Use an agent that can run local commands with your permission. Install the separate GraphGate 1.0.0rc1 wheel with Python 3.11 or later. No Node.js or paid Agensi tool is required. The skill includes synthetic examples.
+GraphGate native snapshots and shared Claude Code project settings in UTF-8 JSON. Structured Claude editing covers allow, ask and deny declarations. Unrelated settings are preserved.
 
-The editor accepts UTF-8 JSON up to 1,000,000 bytes. Native snapshots support up to 500 entities and 2,000 references. Built-in workspace checks inspect up to 250 declared paths. Claude Code support covers selected syntax in shared project allow, ask and deny lists. Other settings are preserved. Structural checks cannot establish effective runtime permissions. Agent compatibility depends on the host.
+## Limitations
 
-## Privacy and troubleshooting
+Files can contain up to 1,000,000 bytes. Native snapshots support 500 entities and 2,000 references. Built-in workspace checks inspect up to 250 complete declared paths. Claude syntax support is partial. Declarations alone cannot establish effective permissions. Agent compatibility depends on local shell access.
 
-The CLI processes files locally. Your agent may send prompts, command output or file excerpts to its provider. Keep backups private. If the command is unavailable, check the active environment with `graphgate --version`. If an input changed, request another preview before approving. If the editor port is busy, request another port.
+## Privacy disclosure
 
-## Creator notes
+The CLI processes files locally. The agent may send prompts, output or excerpts to its provider. Keep backups private. For sensitive files, consider running commands directly in your terminal.
 
-- Suggested starting price **Free**.
-- Suggested categories **Agents & Orchestration** and **Code Quality & Review**.
-- Tags include graphgate, configuration review, JSON, Claude Code, developer tools and change management.
-- Declare local command execution and selected file reads. Replacement and backup creation require approval. The optional editor binds loopback.
-- Show the synthetic screenshots in this order — change review, native editor, native graph, Claude permission declarations, policy review.
-- Keep creator notes outside the buyer description. Confirm a legitimate way for users to obtain the CLI before submission. Marketplace review is outstanding.
+---
+
+## Creator-only submission instructions
+
+Use only the sections above as buyer-facing copy. Set the price to **Free**. Select **Code Quality & Review** as primary and **Agents & Orchestration** as secondary.
+
+### Suggested tags
+
+GraphGate, configuration review, JSON, Claude Code, agent tools, CLI
+
+### Screenshot selection
+
+1. [Change review](images/change-review.png)
+2. [Native editor](images/native-editor.png)
+3. [Native graph](images/native-graph.png)
+4. [Claude declarations](images/claude-permissions.png)
+5. [Policy review](images/policy-review.png)
+
+### Submission
+
+Check the [RC1 package](https://github.com/AkshatSharma-cs/Graph-Gate/releases/tag/v1.0.0-rc.1) against SHA256SUMS. Upload only `graphgate-skill-1.0.0rc1.zip` in Creator Studio. Declare local command execution, selected file reads, approved file replacement and backup creation, plus optional loopback access. Confirm the separate CLI requirement is visible. Review the preview and submit when authorized. Marketplace review is pending submission.

@@ -7,6 +7,7 @@ import shutil
 import runpy
 import subprocess
 import sys
+import tarfile
 import tempfile
 from pathlib import Path
 from zipfile import ZipFile
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def stage_release(stage: Path):
-    for name in ("pyproject.toml", "README.md"):
+    for name in ("pyproject.toml", "README.md", "LICENSE"):
         shutil.copy2(ROOT / name, stage / name)
     source = ROOT / "backend" / "app"
     package = stage / "backend" / "app"
@@ -73,8 +74,21 @@ def main():
         subprocess.run(command, cwd=stage, check=True)
     # Verify wheels selected by this distribution's version, including its UI entry.
     wheel = outdir / f"graphgate_ci-{version}-py3-none-any.whl"
+    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    with tarfile.open(outdir / f"graphgate_ci-{version}.tar.gz") as source:
+        prefix = f"graphgate_ci-{version}/"
+        if source.extractfile(prefix + "LICENSE").read().decode().splitlines() != license_text.splitlines():
+            raise SystemExit("Source license differs from the project license.")
+        for notice in ("OFL.txt", "THIRD_PARTY_NOTICES.txt"):
+            if not source.getmember(prefix + "backend/app/static/" + notice).size:
+                raise SystemExit(f"Missing source notice: {notice}")
     with ZipFile(wheel) as archive:
         names = archive.namelist()
+        info = f"graphgate_ci-{version}.dist-info/"
+        if archive.read(info + "licenses/LICENSE").decode().splitlines() != license_text.splitlines():
+            raise SystemExit("Wheel license differs from the project license.")
+        if "License-Expression: MIT" not in archive.read(info + "METADATA").decode().splitlines():
+            raise SystemExit("Missing MIT license metadata.")
         payload = {name for name in names if not name.startswith(f"graphgate_ci-{version}.dist-info/")}
         if payload != expected or archive.testzip() is not None:
             raise SystemExit(f"Unexpected wheel payload difference: {payload ^ expected}")

@@ -1,6 +1,18 @@
 # GraphGate 1.0.0rc1 release qualification
 
-Scope covers the local editor, wheel and sdist, portable CLI skill, submission materials and draft PR. No merge, tag, deployment, publication or submission.
+## Publication
+
+[x] VERIFIED — Started from clean release branch at `ee1c64c`. Fast-forwarded to `71225c5`, which added only the [MIT license](LICENSE). Confirmed the copyright and terms against the [OSI text](https://opensource.org/license/mit). Public repository, PR #1, base main and head verified. No conflicting RC tag or release at preflight.
+
+[x] VERIFIED — MIT metadata, exact license in wheel, sdist and standalone skill, preserved third-party notices, release URLs, [installation instructions](skills/graphgate/references/installation.md) and [Agensi copy](docs/AGENSI_LISTING.md). Skill ZIP contains 12 files, including root SKILL.md and LICENSE. Metadata validation and extracted examples passed.
+
+[x] VERIFIED — Pre-merge Windows qualification passed 67 pytest, four Vitest and 13 Playwright cases with two Chromium-only axe skips on other browsers. Type checking, lint, production build, pip check, locked npm install and full and production npm audits passed with zero npm advisories. Checked 66 relative links before adding the two references above. Tested the wheel in a clean environment and exercised pipx in isolated directories. Added macOS installation verification alongside Ubuntu CI.
+
+For publication, require passing checks on the PR and merged main commit. Rebuild from the verified commit, verify SHA256SUMS against the uploaded assets and test anonymous downloads. No PyPI publication or Agensi submission.
+
+## Historical qualification
+
+The results below describe the pre-licensing build and draft PR. Its checksums do not apply to the public release.
 
 ## Starting point
 

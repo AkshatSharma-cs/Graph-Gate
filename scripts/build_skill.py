@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = runpy.run_path(str(ROOT / "backend/app/version.py"))["VERSION"]
 FILES = (
     "SKILL.md",
+    "LICENSE",
     *(f"references/{name}.md" for name in (
         "installation", "commands", "supported-formats", "workflows", "troubleshooting", "privacy"
     )),
@@ -29,17 +30,21 @@ def validate(folder: Path):
                 or not 0 < file.stat().st_size <= 1_000_000):
             raise ValueError(f"Missing, linked, empty or oversized skill file: {name}")
         text = file.read_text(encoding="utf-8")
-        if re.search(r"[A-Za-z]:[\\/]|/(?:home|Users)/", text):
+        if re.search(r"(?<![A-Za-z])[A-Za-z]:[\\/]|/(?:home|Users)/", text):
             raise ValueError(f"Machine-specific path in {name}")
         if name.endswith(".json"):
             if not isinstance(json.loads(text), dict):
                 raise ValueError(f"Expected a JSON object in {name}")
         else:
             for target in re.findall(r"\]\(([^)]+)\)", text):
+                if target == "https://github.com/AkshatSharma-cs/Graph-Gate/releases/tag/v1.0.0-rc.1":
+                    continue
                 resolved = (file.parent / target).resolve().relative_to(folder.resolve())
                 if resolved.as_posix() not in FILES:
                     raise ValueError(f"Unpackaged reference in {name}: {target}")
         payload[name] = text.encode()
+    if payload["LICENSE"] != (ROOT / "LICENSE").read_text(encoding="utf-8").encode():
+        raise ValueError("Skill license must match the repository license.")
     start, header, body = payload["SKILL.md"].decode().split("---\n", 2)
     meta = yaml.safe_load(header)
     if start or not body.strip() or not isinstance(meta, dict) or set(meta) != {"name", "description"}:

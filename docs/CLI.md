@@ -1,6 +1,6 @@
 # Command-line reference
 
-Use `graphgate --help` to list commands and `graphgate --version` for the installed version. Exit code 0 indicates success. Input, confirmation, I/O and server startup errors return 2. Legacy scans may return 1 according to their configured finding threshold.
+[Install the RC1 wheel](../skills/graphgate/references/installation.md) from [GitHub Releases](https://github.com/AkshatSharma-cs/Graph-Gate/releases/tag/v1.0.0-rc.1). Use `graphgate --help` to list commands and `graphgate --version` for the installed version. Exit code 0 indicates success. Input, confirmation, I/O and server startup errors return 2. Legacy scans may return 1 according to their configured finding threshold.
 
 | Command | Usage and options |
 | --- | --- |

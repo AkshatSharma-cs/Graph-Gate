@@ -2,7 +2,7 @@
 
 ## Open a workspace
 
-Install the local wheel and run `graphgate serve --open`. Choose **Import configuration** to drop, select, or paste a JSON file. Select the format manually when detection is ambiguous. **Create configuration** starts a blank document. The examples are available separately, and returning from them keeps the open workspace.
+[Download RC1](https://github.com/AkshatSharma-cs/Graph-Gate/releases/tag/v1.0.0-rc.1), follow the [installation and checksum steps](../skills/graphgate/references/installation.md) and run `graphgate serve --open`. Choose **Import configuration** to drop, select, or paste a JSON file. Select the format manually when detection is ambiguous. **Create configuration** starts a blank document. The examples are available separately, and returning from them keeps the open workspace.
 
 ## Edit and review
 

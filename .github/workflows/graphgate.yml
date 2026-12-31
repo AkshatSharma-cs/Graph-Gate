@@ -45,3 +45,43 @@ jobs:
           python scripts/checksums.py
           python scripts/checksums.py --check
           python scripts/smoke_wheel.py dist/graphgate_ci-*-py3-none-any.whl --skill dist/graphgate-skill-*.zip
+
+  macos-install:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the candidate and verify the installed CLI on macOS
+        run: |
+          python3 -m pip install -e '.[dev]'
+          python3 scripts/build_wheel.py
+          python3 scripts/build_skill.py
+          python3 scripts/checksums.py
+          python3 scripts/checksums.py --check
+          python3 scripts/smoke_wheel.py dist/graphgate_ci-*-py3-none-any.whl --skill dist/graphgate-skill-*.zip
+      - name: Check the documented shell installation outside the checkout
+        run: |
+          base="file://$PWD/dist"
+          wheel=$(basename dist/graphgate_ci-*-py3-none-any.whl)
+          cd "$(mktemp -d)"
+          curl -fL "$base/$wheel" -o "$wheel"
+          curl -fL "$base/SHA256SUMS" -o SHA256SUMS
+          python3 - "$wheel" <<'PY'
+          import hashlib, pathlib, sys
+          wheel = pathlib.Path(sys.argv[1])
+          expected = hashlib.sha256(wheel.read_bytes()).hexdigest() + "  " + wheel.name
+          if expected not in pathlib.Path("SHA256SUMS").read_text().splitlines():
+              raise SystemExit("Checksum mismatch")
+          PY
+          python3 -m venv .graphgate-rc1
+          . .graphgate-rc1/bin/activate
+          python -m pip install "./$wheel"
+          graphgate --version
+          graphgate --help
+          python -m pip uninstall -y graphgate-ci
