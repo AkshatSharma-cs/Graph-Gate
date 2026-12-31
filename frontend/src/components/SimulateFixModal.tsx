@@ -9,7 +9,7 @@ interface SimulateFixModalProps {
   finding: PathFinding | null;
   isOpen: boolean;
   onClose: () => void;
-  onAppliedFix?: (remediatedCandidate: ConfigurationSnapshot) => void;
+  onApplyFix: (edge: [string, string, string]) => Promise<void>;
 }
 
 const sentenceCase = (val: string) => {
@@ -23,11 +23,13 @@ export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
   finding,
   isOpen,
   onClose,
+  onApplyFix,
 }) => {
   const [selectedEdgeIdx, setSelectedEdgeIdx] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SimulateFixResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isApplying, setIsApplying] = useState(false);
 
   if (!isOpen || !finding) return null;
 
@@ -48,6 +50,21 @@ export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
       setError(err.message || 'Simulation execution failed');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleApply = async () => {
+    const edge = targets[selectedEdgeIdx]?.edge;
+    if (!edge) return;
+    setIsApplying(true);
+    setError(null);
+    try {
+      await onApplyFix(edge);
+      onClose();
+    } catch (err: any) {
+      setError(err.message || 'Could not apply and verify this change');
+    } finally {
+      setIsApplying(false);
     }
   };
 
@@ -149,7 +166,7 @@ export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
             <div className="space-y-3 p-4 rounded-[4px] border border-[#E5E7EB] bg-[#FAFAFA] animate-in fade-in duration-200">
               <div className="flex items-center gap-2 text-[#111827] font-sans font-semibold text-xs">
                 <CheckCircle2 size={15} className="text-[#4B5563]" />
-                <span>Counterfactual confirmed: risky path eliminated</span>
+                <span>Temporary simulation result</span>
               </div>
               <p className="text-[#4B5563] text-xs font-sans leading-relaxed">
                 {result.explanation}
@@ -171,7 +188,7 @@ export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
               </div>
 
               <div className="text-xs font-sans text-[#6B7280]">
-                Evaluated on temporary in-memory snapshot. Declarative source files were not modified.
+                This is a suggestion tested on a temporary snapshot. Apply it to create a corrected configuration and rerun the full analysis before treating it as verified.
               </div>
             </div>
           )}
@@ -188,10 +205,11 @@ export const SimulateFixModal: React.FC<SimulateFixModalProps> = ({
 
           {result && (
             <button
-              onClick={onClose}
-              className="px-4 py-1.5 text-xs font-medium text-white bg-[#111827] hover:bg-[#1F2937] rounded-[4px] transition-colors cursor-pointer"
+              onClick={handleApply}
+              disabled={isApplying || !targets[selectedEdgeIdx]?.edge}
+              className="px-4 py-1.5 text-xs font-medium text-white bg-[#111827] hover:bg-[#1F2937] rounded-[4px] transition-colors disabled:opacity-50 cursor-pointer"
             >
-              Done
+              {isApplying ? 'Applying and verifying…' : 'Apply change and verify'}
             </button>
           )}
         </div>

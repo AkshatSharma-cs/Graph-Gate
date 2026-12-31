@@ -1,81 +1,77 @@
-# GraphGate CI
+# GraphGate · 1.0.0rc1
 
-GraphGate compares two AI agent configuration snapshots and finds sensitive data paths that become reachable after a change. It shows the path, evaluates deterministic policies, simulates removing a capability, and exports JSON and SARIF reports.
+GraphGate is a local editor for reviewing agent configuration changes. Compare two revisions, inspect declared tool relationships and preview changes before replacing a file.
 
-The website's example scenarios run the real analysis engine. They are demonstrations, not GitHub pull request checks. A merge gate exists only when a repository runs the CLI in its own GitHub Actions workflow and requires that check.
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/downloads/)
+[![MIT](https://img.shields.io/badge/License-MIT-276749)](LICENSE)
+[![GraphGate checks](https://github.com/AkshatSharma-cs/Graph-Gate/actions/workflows/graphgate.yml/badge.svg?branch=main)](https://github.com/AkshatSharma-cs/Graph-Gate/actions/workflows/graphgate.yml)
+[![GitHub release candidate](https://img.shields.io/badge/GitHub-1.0.0rc1-245780)](https://github.com/AkshatSharma-cs/Graph-Gate/releases/tag/v1.0.0-rc.1)
 
-## How analysis works
+![GraphGate native configuration editor](docs/images/native-editor.png)
 
-```mermaid
-flowchart LR
-  A[Before configuration] --> N[Validate and normalize]
-  B[After configuration] --> N
-  N --> G[Build capability graphs]
-  G --> T[Find source to destination paths]
-  T --> P[Apply deterministic policies]
-  P --> D[Compare findings and report]
+## Install the release candidate
+
+Use Python 3.11 or newer. The [RC1 pre-release](https://github.com/AkshatSharma-cs/Graph-Gate/releases/tag/v1.0.0-rc.1) includes a [Python wheel](https://github.com/AkshatSharma-cs/Graph-Gate/releases/download/v1.0.0-rc.1/graphgate_ci-1.0.0rc1-py3-none-any.whl) with the editor and CLI. Download [SHA256SUMS](https://github.com/AkshatSharma-cs/Graph-Gate/releases/download/v1.0.0-rc.1/SHA256SUMS) alongside it. No Node.js is needed. See the [Windows, macOS and Linux instructions](skills/graphgate/references/installation.md) for download, verification, pipx, agent setup and removal.
+
+After verifying the wheel, run these commands in an activated virtual environment in your download directory.
+
+```sh
+python -m pip install ./graphgate_ci-1.0.0rc1-py3-none-any.whl
+graphgate --version
+graphgate serve --port 0 --open
 ```
 
-GraphGate checks reachability implied by declared configuration. It does not establish that data was accessed or sent at runtime. No LLM decides policy outcomes.
+The editor opens on an available loopback port. Stop it with Ctrl+C.
 
-The in-memory graph engine is the default and requires no graph server. Set `FALKORDB_HOST` to opt into FalkorDB. The health endpoint reports the engine actually active; the in-memory implementation is purpose-built for GraphGate's path query and is not a Cypher engine.
+## Quick usage
 
-## Run locally
-
-Requirements: Python 3.11+, Node.js 18+.
-
-```bash
-python -m venv .venv
-# Activate the virtual environment, then:
-python -m pip install -r backend/requirements.txt
-cd frontend && npm ci && npm run build && cd ..
-python run.py
+```sh
+graphgate validate proposed.json
+graphgate preview --target original.json --source proposed.json
 ```
 
-Open `http://127.0.0.1:8000`. The API is documented at `/docs`, and `/api/health` reports service and graph engine status.
+## Supported configurations
 
-To use the frontend dev server, run `npm run dev` in `frontend` and open the Vite URL. The API uses the same-origin `/api` path; proxy it to the backend in your local dev setup when needed.
+| Capability | GraphGate snapshot | Claude Code project settings |
+| --- | --- | --- |
+| Structured editing | Agents, tools, identities, resources, destinations, contexts and policy notes | Allow, ask and deny declarations |
+| JSON editing, comparison, undo and export | Yes | Yes |
+| Preservation of unrecognized data | Yes | Yes |
+| Declared capability graph and built-in policy review | Yes, where applicable | Permission overview |
+| Confirmed CLI save and restore | Yes | Yes |
 
-## CLI and pull request checks
+## Edit, review and recover
 
-Snapshots are JSON files using the schema in `backend/app/schemas.py`. For example:
+Import or create a document, apply structured edits, and inspect **Changes**. Use **Policy review** to check applicability before exporting native snapshots. The original remains available for comparison or backup. Claude settings show syntax findings, duplicates and preserved declarations without calculating effective permissions.
 
-```bash
-python backend/app/cli.py \
-  --baseline backend/app/fixtures/baseline.json \
-  --candidate backend/app/fixtures/candidate-risky.json \
-  --json findings.json --sarif findings.sarif --fail-on critical
+```sh
+graphgate save --target original.json --source proposed.json
+graphgate restore --target original.json --backup BACKUP_PATH --preview
 ```
 
-The CLI exits `1` when a new finding meets the selected severity threshold, `0` otherwise, and `2` when an input cannot be loaded. Thresholds are `critical`, `high`, `medium`, `low`, `info`, and `never`. The safe and risky fixtures provide pass and fail examples. The built-in website scenarios are `scenario-safe`, `scenario-risky`, and `scenario-remediated`.
+Save and restore prompt in a terminal. Automation can pass `--confirm PREVIEW_TOKEN` from a matching preview. A changed target or proposal requires a fresh preview. [User guide](docs/USER_GUIDE.md) · [CLI reference](docs/CLI.md) · [Supported formats](docs/CONFIGURATION_FORMATS.md)
 
-To adopt the example workflow, copy [graphgate-example.yml](.github/workflows/graphgate-example.yml) into the repository that owns the configuration, change `CONFIG_FILE` and `paths` to match its JSON snapshot, and require the `graphgate` job in branch protection. The workflow checks the PR head against its base revision, writes findings to the job summary, preserves reports as an artifact, and attempts SARIF upload. SARIF upload requires GitHub code scanning support and repository permissions. The public GraphGate site does not block merges.
+![Field-level change review](docs/images/change-review.png)
 
-## Stack and deployment
+## GraphGate agent skill
 
-- FastAPI, Pydantic, Python graph traversal, optional FalkorDB
-- React, TypeScript, Vite, React Flow
-- Docker image builds the frontend and serves it with FastAPI.
+Download the [standalone skill ZIP](https://github.com/AkshatSharma-cs/Graph-Gate/releases/download/v1.0.0-rc.1/graphgate-skill-1.0.0rc1.zip). The [skill](skills/graphgate/SKILL.md) guides a compatible local agent through validation, comparison and approval-bound replacement. It requires the installed CLI and local shell access. The skill ZIP contains instructions and synthetic examples. Your agent may send context to its provider. [Privacy guidance](skills/graphgate/references/privacy.md)
 
-The [public Render site](https://graph-gate.onrender.com) was verified on 2026-12-16: the home page returned HTTP 200, `/api/health` reported `healthy` with the `in_memory` engine, and the live risky, safe, and remediated analysis examples returned the expected results. The service uses the existing free Render web service and URL. Deploy with the included [Render configuration](render.yaml) or [Dockerfile](Dockerfile). The service binds to `0.0.0.0:$PORT`. No persistent disk is needed for analysis. Scan history is held in process memory and resets when the service restarts.
+## Develop and verify
 
-## Tests
-
-```bash
-cd backend && python -m pytest
-cd frontend && npm ci && npm run build
+```sh
+python -m pip install -e '.[dev]'
+npm --prefix frontend ci
+python -m pytest backend/tests -ra
+npm --prefix frontend run test
+npm --prefix frontend run build
+python -m backend.app.cli serve
 ```
 
-Backend tests cover path detection, snapshot differences, remediation, and API behavior. The frontend build runs TypeScript checks before bundling.
+Use Node.js 22.13+ on the 22.x line or Node.js 24 LTS to develop or build the wheel with `python scripts/build_wheel.py`. The browser uses a same-origin FastAPI workspace service, with structural validation and the declared graph derived from source JSON. Browser documents and history remain in memory. Policy evaluation is capped at 250 complete paths and does not represent runtime access or applicable settings from outside the document. [Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Tests](docs/TESTING.md) · [Changelog](CHANGELOG.md)
 
-## Limitations and security notes
-
-- The public demo scenarios are controlled examples. Do not upload sensitive production configurations to a public instance.
-- API scan storage is in memory and is not tenant-isolated; the public demo should be treated as non-confidential.
-- Supported inputs are GraphGate's normalized snapshot JSON and the existing MCP importer. This is not a universal agent configuration parser.
-- The traversal model covers the declared read identity, tool, shared context, agent, outbound tool, and destination chain. It does not model runtime behavior or arbitrary graph queries.
-- FalkorDB is optional; configure it only when a reachable service is available.
+The existing CI comparison flags and JSON/SARIF reports remain supported. A sample consumer workflow is available in the repository. [GitHub Actions example](.github/workflows/graphgate-example.yml)
 
 ## License
 
-See [LICENSE](LICENSE).
+Original GraphGate code and skill materials are distributed under the [MIT License](LICENSE). Copyright (c) 2026 Akshat Sharma. The packaged editor includes third-party notices and the [Instrument Sans font license](frontend/src/workspace/OFL.txt).

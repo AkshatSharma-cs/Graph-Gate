@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graphgate-ci"
+dynamic = ["version"]
+description = "Local editor for agent configuration and declared capability reviews"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110,<1",
+    "pydantic>=2.6,<3",
+    "uvicorn>=0.28,<1",
+]
+
+[project.urls]
+Repository = "https://github.com/AkshatSharma-cs/Graph-Gate"
+Releases = "https://github.com/AkshatSharma-cs/Graph-Gate/releases"
+
+[project.optional-dependencies]
+dev = ["build>=1,<2", "pytest>=8,<10", "httpx>=0.27,<1", "PyYAML>=6,<7"]
+falkordb = ["falkordb>=1,<2"]
+
+[project.scripts]
+graphgate = "backend.app.cli:main"
+
+[tool.setuptools]
+packages = ["backend", "backend.app"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "backend.app.version.VERSION"}
+
+[tool.setuptools.package-data]
+"backend.app" = ["fixtures/*.json", "static/index.html", "static/*.txt", "static/assets/*"]

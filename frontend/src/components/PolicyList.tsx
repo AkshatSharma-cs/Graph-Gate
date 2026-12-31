@@ -1,138 +1,40 @@
 import React from 'react';
 import { Scale } from 'lucide-react';
 
-const sentenceCase = (val: string) => {
-  const lower = val.toLowerCase();
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
-};
+const rules = [
+  { id: 'POL-001', name: 'Prevent restricted data from leaving', severity: 'Critical', action: 'Block the change', description: 'Checks whether restricted data can reach an external or untrusted destination. This helps prevent sensitive information from leaving approved systems.', scope: 'Restricted data → external or untrusted destination', compliance: 'SOC 2 CC6.1 · GDPR Art. 32 · NIST SP 800-53 AC-4' },
+  { id: 'POL-002', name: 'Protect confidential data', severity: 'High', action: 'Block without an approved exception', description: 'Checks whether confidential documents can reach an external destination without registered approval.', scope: 'Confidential data → external or untrusted destination', compliance: 'ISO 27001 A.8.2 · SOC 2 CC6.3' },
+  { id: 'POL-003', name: 'Review unclassified data and destinations', severity: 'Medium', action: 'Request review', description: 'Flags resources without a classification or destinations whose trust level has not been verified. The analysis cannot confirm these paths are safe.', scope: 'Unknown data class or destination trust', compliance: 'Security architecture baseline' },
+  { id: 'POL-004', name: 'Record external data flows', severity: 'Info', action: 'Allow and record', description: 'Records public or internal data flows to external destinations so they remain visible.', scope: 'Public or internal data → external destination', compliance: 'Egress monitoring baseline' },
+  { id: 'POL-005', name: 'Allow approved internal flows', severity: 'Info', action: 'Allow', description: 'Allows data flows that remain within internal systems or use an approved external destination.', scope: 'Internal or approved destination', compliance: 'Standard internal operation' },
+];
 
-export const PolicyList: React.FC = () => {
-  const policies = [
-    {
-      id: "POL-001",
-      name: "Restricted Egress Prohibition",
-      severity: "critical",
-      scope: "DataClass: restricted -> Destination: external | untrusted",
-      action: "Block (Fail CI)",
-      isBlocking: true,
-      description: "Restricted classification data (e.g. payroll datasets, cryptographic keys, customer PII) must never have any reachable graph data flow to external or untrusted destination sinks.",
-      compliance: "SOC2 CC6.1, GDPR Art. 32, NIST SP 800-53 AC-4"
-    },
-    {
-      id: "POL-002",
-      name: "Confidential Egress Guardrail",
-      severity: "high",
-      scope: "DataClass: confidential -> Destination: external | untrusted",
-      action: "Block unless exemption registered",
-      isBlocking: false,
-      description: "Confidential organizational documents may only flow to approved destinations with registered authorization records.",
-      compliance: "ISO 27001 A.8.2, SOC2 CC6.3"
-    },
-    {
-      id: "POL-003",
-      name: "Unknown Entity Boundary Audit",
-      severity: "medium",
-      action: "Warn (Review needed)",
-      isBlocking: false,
-      scope: "DataClass: unknown | Destination: unknown",
-      description: "Agents and tools connected to unclassified resources or unverified destination trust levels cannot be proven safe statically.",
-      compliance: "Security Architecture Baseline Requirement"
-    },
-    {
-      id: "POL-004",
-      name: "External Egress Notice",
-      severity: "info",
-      action: "Pass (Audit logged)",
-      isBlocking: false,
-      scope: "DataClass: public | internal -> Destination: external",
-      description: "Internal or public operational data flowing to external destinations is audited for visibility.",
-      compliance: "Egress Monitoring Baseline"
-    },
-    {
-      id: "POL-005",
-      name: "Compliant Internal Flow",
-      severity: "info",
-      action: "Pass (Approved)",
-      isBlocking: false,
-      scope: "Destination: internal | approved_external",
-      description: "Data flows strictly confined within internal organizational infrastructure.",
-      compliance: "Standard Internal Operation"
-    }
-  ];
-
-  return (
-    <div className="bg-white rounded-[4px] border border-[#E5E7EB] overflow-hidden">
-      {/* Header */}
-      <div className="px-5 py-3.5 bg-[#FAFAFA] border-b border-[#E5E7EB] flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span className="p-1.5 bg-white text-[#4B5563] rounded-[4px] border border-[#E5E7EB]">
-            <Scale size={15} />
-          </span>
-          <div>
-            <h3 className="font-sans text-sm font-semibold text-[#111827]">
-              Deterministic policy matrix
-            </h3>
-            <p className="text-xs text-[#6B7280] mt-0.5">
-              Deterministic compliance rules evaluated against graph reachability paths
-            </p>
+export const PolicyList: React.FC = () => (
+  <section className="bg-white border border-[#E5E7EB] overflow-hidden" aria-labelledby="rules-heading">
+    <header className="px-5 py-4 border-b border-[#E5E7EB] bg-[#F9FAFB]">
+      <div className="flex items-center gap-2"><Scale size={16} /><h1 id="rules-heading" className="text-sm font-semibold">Rules</h1></div>
+      <p className="mt-1 text-xs text-[#6B7280]">Rules describe which data flows are allowed and what happens when one is broken.</p>
+    </header>
+    <div className="divide-y divide-[#E5E7EB]">
+      {rules.map((rule) => (
+        <article key={rule.id} className="px-5 py-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="text-sm font-semibold">{rule.name}</h2>
+            <span className="text-xs text-[#6B7280]">{rule.severity} · {rule.action}</span>
           </div>
-        </div>
-        <span className="text-xs font-sans tabular-nums px-2.5 py-0.5 bg-white text-[#4B5563] border border-[#E5E7EB] rounded-[4px]">
-          {policies.length} active rules
-        </span>
-      </div>
-
-      {/* Flattened Rules List separated by 1px borders */}
-      <div className="divide-y divide-[#E5E7EB]">
-        {policies.map((p) => {
-          const isCritical = p.severity === 'critical';
-          return (
-            <div key={p.id} className="p-5 space-y-2.5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className={`text-[11px] font-sans font-medium px-2 py-0.5 rounded-[4px] border ${
-                      isCritical
-                        ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
-                        : 'bg-white text-[#4B5563] border-[#E5E7EB]'
-                    }`}
-                  >
-                    {sentenceCase(p.severity)}
-                  </span>
-                  <div className="flex items-baseline gap-2">
-                    <h4 className="font-sans font-semibold text-sm text-[#111827]">{p.name}</h4>
-                    <span className="font-mono text-xs text-[#6B7280]">{p.id}</span>
-                  </div>
-                </div>
-
-                <span
-                  className={`text-xs font-sans font-medium px-2.5 py-0.5 rounded-[4px] border shrink-0 ${
-                    p.isBlocking
-                      ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
-                      : 'bg-white text-[#4B5563] border-[#E5E7EB]'
-                  }`}
-                >
-                  {p.action}
-                </span>
-              </div>
-
-              <p className="text-xs text-[#4B5563] leading-relaxed">
-                {p.description}
-              </p>
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-2 text-xs gap-1 text-[#6B7280]">
-                <div>
-                  <span className="font-sans">Scope: </span>
-                  <code className="font-mono text-[11px] text-[#111827] bg-[#F9FAFB] px-1.5 py-0.5 rounded-[4px] border border-[#E5E7EB]">
-                    {p.scope}
-                  </code>
-                </div>
-                <div className="font-sans text-[#6B7280]">{p.compliance}</div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+          <p className="mt-1 text-xs text-[#4B5563] leading-relaxed">{rule.description}</p>
+          <details className="mt-2 text-xs text-[#6B7280]">
+            <summary className="cursor-pointer">View technical details</summary>
+            <p className="mt-2"><span className="font-medium text-[#374151]">Rule ID:</span> <code className="font-mono">{rule.id}</code></p>
+            <p><span className="font-medium text-[#374151]">Scope:</span> <code className="font-mono">{rule.scope}</code></p>
+          </details>
+          <details className="mt-2 text-xs text-[#6B7280]">
+            <summary className="cursor-pointer">Compliance references</summary>
+            <p className="mt-2">References only; they do not imply certification or compliance.</p>
+            <p>{rule.compliance}</p>
+          </details>
+        </article>
+      ))}
     </div>
-  );
-};
+  </section>
+);

@@ -27,7 +27,7 @@ jobs:
           python-version: "3.11"
       - uses: actions/checkout@v4
         with:
-          repository: AkshatSharma-cs/graphgate-ci
+          repository: AkshatSharma-cs/Graph-Gate
           ref: main
           path: graphgate
       - name: Install GraphGate dependencies

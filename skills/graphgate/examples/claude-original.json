@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(./docs/**)"
+    ],
+    "ask": [],
+    "deny": [
+      "Read(./private/**)"
+    ]
+  },
+  "env": {
+    "EXAMPLE": "SYNTHETIC"
+  }
+}

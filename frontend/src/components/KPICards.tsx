@@ -1,22 +1,25 @@
 import React from 'react';
 import { CIStatus, ScanSummary } from '../types';
-import { Cpu, Activity } from 'lucide-react';
+import { Activity } from 'lucide-react';
 
 interface KPICardsProps {
   summary: ScanSummary;
   ciStatus: CIStatus;
+  engineMode?: string;
+  noRelevantChanges?: boolean;
 }
 
-export const KPICards: React.FC<KPICardsProps> = ({ summary, ciStatus }) => {
+export const KPICards: React.FC<KPICardsProps> = ({ summary, ciStatus, engineMode = 'unknown', noRelevantChanges = false }) => {
   const getSummaryNarrative = () => {
+    if (noRelevantChanges) return 'No permission or data-flow changes were detected.';
     switch (ciStatus) {
       case 'fail':
-        return `${summary.new_violations_count} newly reachable data flow path violates declared security policies. Merge is prevented.`;
+        return `Blocked: ${summary.new_violations_count} new ${summary.new_violations_count === 1 ? 'data path breaks' : 'data paths break'} your security rules. Merge is prevented.`;
       case 'warn':
-        return `${summary.needs_review_count} boundary finding(s) require review due to unclassified resources or unverified destination trust levels.`;
+        return `${summary.needs_review_count} ${summary.needs_review_count === 1 ? 'finding needs' : 'findings need'} review because some data or destinations are not classified.`;
       case 'pass':
       default:
-        return 'Zero newly reachable sensitive flows introduced. Candidate capability changes strictly conform to all active policies.';
+        return 'No new security violations were found. This change can proceed.';
     }
   };
 
@@ -31,21 +34,10 @@ export const KPICards: React.FC<KPICardsProps> = ({ summary, ciStatus }) => {
           </p>
         </div>
 
-        <div className="flex items-center gap-4 text-xs font-sans text-[#6B7280] self-end md:self-auto shrink-0">
-          <div className="flex items-center gap-1.5">
-            <Cpu size={13} className="text-[#6B7280]" />
-            <span>Engine:</span>
-            <span className="text-[#111827] font-medium">
-              {summary.is_truncated ? 'Truncated (limit)' : 'Exhaustive (FalkorDB)'}
-            </span>
-          </div>
-          <div>
-            <span>Evaluated: </span>
-            <span className="text-[#111827] font-medium tabular-nums">
-              {summary.total_candidate_violations} path(s)
-            </span>
-          </div>
-        </div>
+        <details className="text-xs text-[#6B7280] self-end md:self-auto shrink-0">
+          <summary className="cursor-pointer">Analysis details</summary>
+          <p className="mt-1" title={engineMode}>Engine: {engineMode}; {summary.is_truncated ? 'results may be truncated' : 'complete result set'}; {summary.total_candidate_violations} candidate paths evaluated.</p>
+        </details>
       </div>
 
       {/* 4 Metric Columns with 1px hairline dividers */}
@@ -53,12 +45,7 @@ export const KPICards: React.FC<KPICardsProps> = ({ summary, ciStatus }) => {
         {/* 1. New violations */}
         <div className="p-4">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-sans font-medium text-[#6B7280]">New violations</span>
-            {summary.new_violations_count > 0 && (
-              <span className="text-[11px] font-sans font-medium px-2 py-0.5 rounded-[4px] bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
-                Blocking
-              </span>
-            )}
+            <span className="text-xs font-sans font-medium text-[#6B7280]">New findings</span>
           </div>
           <div className="flex items-baseline gap-2">
             <span
@@ -70,17 +57,14 @@ export const KPICards: React.FC<KPICardsProps> = ({ summary, ciStatus }) => {
             </span>
           </div>
           <div className="mt-1 text-xs text-[#6B7280] truncate">
-            {summary.new_violations_count > 0 ? 'Introduced in candidate PR' : 'No new risky paths'}
+            Introduced in this PR
           </div>
         </div>
 
         {/* 2. Pre-existing */}
         <div className="p-4">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-sans font-medium text-[#6B7280]">Pre-existing</span>
-            <span className="text-[11px] font-sans text-[#6B7280]">
-              Unchanged
-            </span>
+            <span className="text-xs font-sans font-medium text-[#6B7280]">Existing findings</span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-sans font-semibold tabular-nums text-[#111827] tracking-tight">
@@ -88,19 +72,14 @@ export const KPICards: React.FC<KPICardsProps> = ({ summary, ciStatus }) => {
             </span>
           </div>
           <div className="mt-1 text-xs text-[#6B7280] truncate">
-            Prior baseline debt in main
+            Already in main
           </div>
         </div>
 
         {/* 3. Resolved paths */}
         <div className="p-4">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-sans font-medium text-[#6B7280]">Resolved paths</span>
-            {summary.resolved_count > 0 && (
-              <span className="text-[11px] font-sans font-medium px-2 py-0.5 rounded-[4px] bg-white text-[#4B5563] border border-[#E5E7EB]">
-                Severed
-              </span>
-            )}
+            <span className="text-xs font-sans font-medium text-[#6B7280]">Resolved findings</span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-sans font-semibold tabular-nums text-[#111827] tracking-tight">
@@ -108,19 +87,14 @@ export const KPICards: React.FC<KPICardsProps> = ({ summary, ciStatus }) => {
             </span>
           </div>
           <div className="mt-1 text-xs text-[#6B7280] truncate">
-            Risks severed by change
+            Fixed by this change
           </div>
         </div>
 
         {/* 4. Needs review */}
         <div className="p-4">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-sans font-medium text-[#6B7280]">Needs review</span>
-            {summary.needs_review_count > 0 && (
-              <span className="text-[11px] font-sans font-medium px-2 py-0.5 rounded-[4px] bg-white text-[#4B5563] border border-[#E5E7EB]">
-                Audit
-              </span>
-            )}
+            <span className="text-xs font-sans font-medium text-[#6B7280]">Unclassified findings</span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-sans font-semibold tabular-nums text-[#111827] tracking-tight">
@@ -128,7 +102,7 @@ export const KPICards: React.FC<KPICardsProps> = ({ summary, ciStatus }) => {
             </span>
           </div>
           <div className="mt-1 text-xs text-[#6B7280] truncate">
-            Boundary classification needed
+            Needs classification
           </div>
         </div>
       </div>
