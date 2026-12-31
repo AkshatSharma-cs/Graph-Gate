@@ -116,10 +116,18 @@ e7e9c15207337c43bf6acbb8d832db4f588c56e70a079433a59c896036a2b6f2  graphgate-skil
 
 11 [x] VERIFIED — Reviewed all 91 staged paths, source changes, lockfile and synthetic fixtures. Only documentation screenshots are binary additions. Ignored build outputs, environments, local settings, backups and reports. Removed one trailing blank line in the historical plan. No unrelated working changes.
 
-12 [~] IN PROGRESS — [Release branch](https://github.com/AkshatSharma-cs/Graph-Gate/tree/release/graphgate-1.0.0-rc1) targeting main. Local release checks passed.
+12 [x] VERIFIED — Pushed [implementation commit 393efd4bac135e6a008c3035c390a6b531098d70](https://github.com/AkshatSharma-cs/Graph-Gate/commit/393efd4bac135e6a008c3035c390a6b531098d70) to the [release branch](https://github.com/AkshatSharma-cs/Graph-Gate/tree/release/graphgate-1.0.0-rc1). Verified the remote SHA, 91 changed files, clean working tree, whitespace and unchanged main.
 
-13 [ ] PENDING — Draft PR and hosted checks
+13 [x] VERIFIED — [Draft PR #1](https://github.com/AkshatSharma-cs/Graph-Gate/pull/1) targets main. [First hosted run](https://github.com/AkshatSharma-cs/Graph-Gate/actions/runs/52917521217) passed validation but Playwright 1.58.2 rejected Ubuntu 26.04 during dependency installation. Pinned verification to Ubuntu 24.04 in `9c9746208cd85a2ea71d7f177d011865dad3d7ca`. All five local Chromium cases passed again. [Hosted rerun](https://github.com/AkshatSharma-cs/Graph-Gate/actions/runs/52917758162) passed source checks, Chromium, distribution builds, installed wheel and extracted skill smoke tests. No tests disabled. See [PR checks](https://github.com/AkshatSharma-cs/Graph-Gate/pull/1/checks) for the latest head including this record.
 
-14 [ ] PENDING — Decision
+14 [x] VERIFIED — Overall **READY WITH DOCUMENTED LIMITATIONS** for RC review. No unresolved P0 or P1 functional failures.
 
-No project license found. Distribution rights and publication remain maintainer decisions.
+| Area | Decision | Evidence or remaining condition |
+| --- | --- | --- |
+| Local application | READY FOR REVIEW | Editor and CLI regressions passed. Memory-only history, 250-path review bound and independent writer races remain documented. |
+| Python wheel | READY FOR REVIEW | Clean Windows and hosted Ubuntu pip installations and smoke passed. Runtime dependencies must be available. |
+| Agent skill | READY WITH DOCUMENTED LIMITATIONS | Format, discovery and installed CLI examples verified. No end-to-end model session, Claude Code or Cursor integration tested. |
+| Agensi submission | READY WITH DOCUMENTED LIMITATIONS | ZIP and listing prepared. Confirm rights and CLI availability before submission. No marketplace review or approval. |
+| GitHub release | READY WITH DOCUMENTED LIMITATIONS | Draft PR has passed hosted checks. The maintainer must decide licensing, distribution location and merge before publishing. |
+
+No project license found or added. No public release, tag, deployment, submission or merge. Live FalkorDB was outside the default local runtime checks. The hosted runner reported a nonblocking deprecation warning for the Node 20 runtime declared by checkout and setup actions, which ran on Node 24.
