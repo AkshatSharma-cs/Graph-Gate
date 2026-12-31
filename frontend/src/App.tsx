@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
   AnalysisResult,
+  ConfigurationSnapshot,
   DemoScenario,
   EngineStatus,
   PathFinding,
 } from './types';
-import { fetchDemoScenarios, fetchHealth, runAnalysis } from './api/client';
+import { fetchDemoScenarios, fetchHealth, importConfiguration, runAnalysis } from './api/client';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { TopNav } from './components/TopNav';
 import { KPICards } from './components/KPICards';
@@ -13,18 +14,36 @@ import { GraphExplorer } from './components/GraphExplorer';
 import { FindingsTable } from './components/FindingsTable';
 import { FindingDetailDrawer } from './components/FindingDetailDrawer';
 import { SimulateFixModal } from './components/SimulateFixModal';
-import { CompareSnapshots } from './components/CompareSnapshots';
+import { CompareSnapshots, getSnapshotChangeCount } from './components/CompareSnapshots';
 import { CIReportView } from './components/CIReportView';
 import { PolicyList } from './components/PolicyList';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 
-export function App() {
+const emptySnapshot = (): ConfigurationSnapshot => ({ agents: [], tools: [], identities: [], resources: [], destinations: [], contexts: [], policies: [] });
+
+const applyRecommendedEdge = (snapshot: ConfigurationSnapshot, edge: [string, string, string]): ConfigurationSnapshot => {
+  const [source, relationship, target] = edge;
+  const corrected = structuredClone(snapshot);
+  if (relationship === 'CAN_READ') corrected.identities = corrected.identities.map(identity => identity.id === source ? { ...identity, can_read: identity.can_read.filter(id => id !== target) } : identity);
+  else if (relationship === 'CAN_SEND_TO') corrected.identities = corrected.identities.map(identity => identity.id === source ? { ...identity, can_send_to: identity.can_send_to.filter(id => id !== target) } : identity);
+  else if (relationship === 'USES_TOOL') corrected.agents = corrected.agents.map(agent => agent.id === source ? { ...agent, tools: agent.tools.filter(id => id !== target) } : agent);
+  else if (relationship === 'AUTHENTICATES_AS') corrected.tools = corrected.tools.map(tool => tool.id === source && tool.identity_id === target ? { ...tool, identity_id: undefined } : tool);
+  else throw new Error(`Unsupported remediation relationship: ${relationship}`);
+  return corrected;
+};
+
+export function App({ allowUpload = true }: { allowUpload?: boolean }) {
   const [currentTab, setCurrentTab] = useState<NavTab>('overview');
   const [scenarios, setScenarios] = useState<DemoScenario[]>([]);
   const [activeScenarioId, setActiveScenarioId] = useState<string>('scenario-risky');
+  const [uploadedName, setUploadedName] = useState<string | null>(null);
+  const [baselineSnapshot, setBaselineSnapshot] = useState<ConfigurationSnapshot | null>(null);
   const [engineStatus, setEngineStatus] = useState<EngineStatus | null>(null);
 
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
+  const [initialAnalysis, setInitialAnalysis] = useState<AnalysisResult | null>(null);
+  const [initialCandidate, setInitialCandidate] = useState<DemoScenario['candidate'] | null>(null);
+  const [currentCandidate, setCurrentCandidate] = useState<DemoScenario['candidate'] | null>(null);
   const [selectedFinding, setSelectedFinding] = useState<PathFinding | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isSimulateModalOpen, setIsSimulateModalOpen] = useState(false);
@@ -54,8 +73,12 @@ export function App() {
         const defaultScen = scens.find(s => s.id === 'scenario-risky') || scens[0];
         if (defaultScen) {
           setActiveScenarioId(defaultScen.id);
+          setBaselineSnapshot(defaultScen.baseline);
+          setInitialCandidate(defaultScen.candidate);
+          setCurrentCandidate(defaultScen.candidate);
           const res = await runAnalysis(defaultScen.baseline, defaultScen.candidate, defaultScen.id);
           setAnalysis(res);
+          setInitialAnalysis(res);
           if (res.findings.length > 0) {
             setSelectedFinding(res.findings[0]);
           }
@@ -77,8 +100,13 @@ export function App() {
     try {
       setIsLoading(true);
       setError(null);
+      setUploadedName(null);
+      setBaselineSnapshot(scen.baseline);
+      setInitialCandidate(scen.candidate);
+      setCurrentCandidate(scen.candidate);
       const res = await runAnalysis(scen.baseline, scen.candidate, scen.id);
       setAnalysis(res);
+      setInitialAnalysis(res);
       setSelectedFinding(res.findings.length > 0 ? res.findings[0] : null);
       setIsDrawerOpen(false);
     } catch (err: any) {
@@ -89,11 +117,10 @@ export function App() {
   };
 
   const handleReRun = async () => {
-    const scen = scenarios.find(s => s.id === activeScenarioId);
-    if (!scen) return;
+    if (!baselineSnapshot || !currentCandidate) return;
     try {
       setIsLoading(true);
-      const res = await runAnalysis(scen.baseline, scen.candidate, scen.id);
+      const res = await runAnalysis(baselineSnapshot, currentCandidate, activeScenarioId);
       setAnalysis(res);
       setSelectedFinding(res.findings.length > 0 ? res.findings[0] : null);
       setIsDrawerOpen(false);
@@ -114,7 +141,73 @@ export function App() {
     setIsSimulateModalOpen(true);
   };
 
-  const activeScenario = scenarios.find(s => s.id === activeScenarioId);
+  const handleApplyFix = async (edge: [string, string, string]) => {
+    if (!baselineSnapshot || !currentCandidate) throw new Error('No active configuration to update');
+    const corrected = applyRecommendedEdge(currentCandidate, edge);
+    setIsLoading(true);
+    setError(null);
+    try {
+      const verified = await runAnalysis(baselineSnapshot, corrected, activeScenarioId);
+      setCurrentCandidate(corrected);
+      setAnalysis(verified);
+      setSelectedFinding(verified.findings[0] ?? null);
+      setIsDrawerOpen(false);
+    } catch (err: any) {
+      throw new Error(err.message || 'Corrected configuration analysis failed');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleUploadConfiguration = async (file: File) => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const input = JSON.parse(await file.text());
+      const candidate = await importConfiguration(input);
+      const baseline = emptySnapshot();
+      const result = await runAnalysis(baseline, candidate, 'uploaded');
+      setActiveScenarioId('uploaded');
+      setUploadedName(file.name);
+      setBaselineSnapshot(baseline);
+      setInitialCandidate(candidate);
+      setCurrentCandidate(candidate);
+      setInitialAnalysis(result);
+      setAnalysis(result);
+      setSelectedFinding(result.findings[0] ?? null);
+      setIsDrawerOpen(false);
+      setCurrentTab('overview');
+    } catch (err: any) {
+      setError(err.message || 'Could not load configuration JSON');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleApplyRecommendedFixes = async () => {
+    if (!baselineSnapshot || !currentCandidate || !analysis) return;
+    const active = analysis.findings.filter(f => ['new', 'pre_existing', 'needs_review'].includes(f.status));
+    const edges = [...new Map(active.flatMap(f => f.remediation_targets.slice(0, 1).map(target => [target.edge.join('|'), target.edge] as const))).values()];
+    if (!edges.length) return;
+    try {
+      setIsLoading(true);
+      setError(null);
+      const corrected = edges.reduce((snapshot, edge) => applyRecommendedEdge(snapshot, edge), currentCandidate);
+      const verified = await runAnalysis(baselineSnapshot, corrected, activeScenarioId);
+      setCurrentCandidate(corrected);
+      setAnalysis(verified);
+      setSelectedFinding(verified.findings[0] ?? null);
+      setIsDrawerOpen(false);
+      setCurrentTab('changes');
+    } catch (err: any) {
+      setError(err.message || 'Could not apply and verify recommended fixes');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const graphDiffCount = baselineSnapshot && currentCandidate ? getSnapshotChangeCount(baselineSnapshot, currentCandidate) : 0;
+  const noRelevantChanges = graphDiffCount === 0;
 
   return (
     <div className="app-shell flex h-screen bg-[#FAFAFA] text-[#111827] overflow-hidden selection:bg-[#E5E7EB] select-none font-sans">
@@ -122,8 +215,7 @@ export function App() {
       <Sidebar
         currentTab={currentTab}
         onTabChange={setCurrentTab}
-        engineStatus={engineStatus}
-        violationsCount={analysis?.summary.new_violations_count ?? 0}
+        changesCount={graphDiffCount}
       />
 
       {/* Main Workbench Area */}
@@ -135,7 +227,8 @@ export function App() {
           onSelectScenario={handleSelectScenario}
           onReRunAnalysis={handleReRun}
           isLoading={isLoading}
-          ciStatus={analysis?.ci_status ?? 'pass'}
+          onUploadConfiguration={allowUpload ? handleUploadConfiguration : undefined}
+          uploadedName={uploadedName}
         />
 
         {/* Workbench Content */}
@@ -151,7 +244,7 @@ export function App() {
             <div className="flex flex-col items-center justify-center h-96 text-[#6B7280] space-y-3">
               <RefreshCw size={24} className="animate-spin text-[#4B5563]" />
               <div className="text-xs font-sans font-medium">
-                Checking agent access paths...
+                Loading the analysis…
               </div>
             </div>
           ) : analysis ? (
@@ -162,11 +255,26 @@ export function App() {
                   <KPICards
                     summary={analysis.summary}
                     ciStatus={analysis.ci_status}
+                    engineMode={engineStatus?.engine_mode}
+                    noRelevantChanges={noRelevantChanges}
                   />
 
-                  <section aria-labelledby="findings-heading" className="space-y-3">
+                  {analysis.findings.some(f => ['new', 'pre_existing', 'needs_review'].includes(f.status)) && (
+                    <button onClick={handleApplyRecommendedFixes} disabled={isLoading} className="w-full sm:w-auto px-4 py-2.5 bg-[#111827] hover:bg-[#1F2937] text-white rounded-[4px] text-xs font-semibold disabled:opacity-50">
+                      {isLoading ? 'Applying fixes and rechecking…' : 'Apply recommended fixes and recheck'}
+                    </button>
+                  )}
+
+                  <GraphExplorer
+                    graphData={analysis.candidate_graph}
+                    highlightedNodeIds={selectedFinding?.path_node_ids ?? []}
+                    highlightedEdgeIds={selectedFinding?.path_edge_ids ?? []}
+                    title="Data-flow map"
+                  />
+
+                  <section aria-label="Key findings" className="space-y-3">
                     <div className="flex items-baseline justify-between border-b border-[#E5E7EB] pb-2">
-                      <h2 id="findings-heading" className="text-[15px] font-semibold text-[#111827]">Key findings</h2>
+                      <h2 className="text-[15px] font-semibold text-[#111827]">Key findings</h2>
                       <span className="text-xs text-[#6B7280]">{analysis.findings.length} total</span>
                     </div>
                     <FindingsTable
@@ -177,38 +285,21 @@ export function App() {
                     />
                   </section>
 
-                  <GraphExplorer
-                    graphData={analysis.candidate_graph}
-                    highlightedNodeIds={selectedFinding?.path_node_ids ?? []}
-                    highlightedEdgeIds={selectedFinding?.path_edge_ids ?? []}
-                    title="Agent access paths"
-                  />
-
                 </div>
               )}
 
               {/* Tab: Compare Snapshots */}
-              {currentTab === 'compare' && activeScenario && (
+              {currentTab === 'changes' && baselineSnapshot && currentCandidate && initialCandidate && initialAnalysis && (
                 <CompareSnapshots
-                  baseline={activeScenario.baseline}
-                  candidate={activeScenario.candidate}
+                  baseline={baselineSnapshot}
+                  initialCandidate={initialCandidate}
+                  candidate={currentCandidate}
+                  initialAnalysis={initialAnalysis}
+                  currentAnalysis={analysis}
                 />
               )}
 
-              {/* Tab: Findings */}
-              {currentTab === 'findings' && (
-                <div className="space-y-4">
-                  <FindingsTable
-                    findings={analysis.findings}
-                    selectedFindingId={selectedFinding?.id}
-                    onSelectFinding={handleSelectFinding}
-                    onSimulateFix={handleOpenSimulateFix}
-                  />
-                </div>
-              )}
-
-              {/* Tab: Policies */}
-              {currentTab === 'policies' && <PolicyList />}
+              {currentTab === 'rules' && <PolicyList />}
 
               {/* Tab: Reports & SARIF */}
               {currentTab === 'report' && <CIReportView analysis={analysis} />}
@@ -225,13 +316,14 @@ export function App() {
       />
 
       {/* Counterfactual Remediation Simulator */}
-      {activeScenario && (
+      {baselineSnapshot && currentCandidate && analysis && (
         <SimulateFixModal
           scanId={analysis?.scan_id ?? ''}
-          candidateSnapshot={activeScenario.candidate}
+          candidateSnapshot={currentCandidate}
           finding={findingToFix}
           isOpen={isSimulateModalOpen}
           onClose={() => setIsSimulateModalOpen(false)}
+          onApplyFix={handleApplyFix}
         />
       )}
     </div>

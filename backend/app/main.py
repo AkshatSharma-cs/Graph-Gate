@@ -13,6 +13,7 @@ import time
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 from backend.app.config import settings
 from backend.app.schemas import (
 
@@ -21,12 +22,14 @@ from backend.app.schemas import (
     SimulateFixRequest,
     SimulateFixResult,
     DemoScenario,
+    ConfigurationSnapshot,
 )
-from backend.app.importer import get_fixture_snapshot
+from backend.app.importer import get_fixture_snapshot, parse_mcp_config
 from backend.app.diff_engine import run_diff_analysis
 from backend.app.remediation import simulate_remediation
 from backend.app.reports import generate_markdown_report, generate_sarif_report
 from backend.app.graph_engine import engine_manager
+from backend.app.workspace_api import router as workspace_router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("graphgate")
@@ -56,7 +59,7 @@ async def limit_request_size(request: Request, call_next):
     content_length = request.headers.get("content-length")
     if content_length:
         try:
-            if int(content_length) > 1_000_000:
+            if not request.url.path.startswith("/api/workspace/") and int(content_length) > 1_000_000:
                 return JSONResponse(status_code=413, content={"detail": "Request body exceeds the 1 MB limit."})
         except ValueError:
             return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
@@ -95,6 +98,7 @@ def list_demo_scenarios():
     baseline = get_fixture_snapshot("baseline")
     candidate_risky = get_fixture_snapshot("candidate-risky")
     candidate_safe = get_fixture_snapshot("candidate-safe")
+    candidate_synthetic = get_fixture_snapshot("demo-upload-synthetic")
     candidate_remediated = candidate_risky.model_copy(deep=True)
     for identity in candidate_remediated.identities:
         if identity.id == "drive-read-id":
@@ -130,9 +134,29 @@ def list_demo_scenarios():
             explanation="Path resolved: Removing read privilege on payroll.csv breaks the chain while preserving reporting capabilities.",
             baseline=baseline,
             candidate=candidate_remediated
+        ),
+        DemoScenario(
+            id="scenario-synthetic-upload",
+            title="Synthetic upload: restricted data reaches an external webhook",
+            description="A locally created synthetic agent snapshot. It contains no real data or credentials.",
+            expected_status="fail",
+            expected_new_violations=1,
+            explanation="The synthetic reader can access restricted payroll data and the shared agent context can reach an external webhook sender.",
+            baseline=ConfigurationSnapshot(),
+            candidate=candidate_synthetic
         )
     ]
     return scenarios
+
+@app.post("/api/import/configuration", response_model=ConfigurationSnapshot)
+def import_configuration(data: dict):
+    """Validate a GraphGate snapshot or import the supported MCP JSON format."""
+    try:
+        if "mcpServers" in data:
+            return parse_mcp_config(data)
+        return ConfigurationSnapshot.model_validate(data)
+    except (ValidationError, ValueError, TypeError) as exc:
+        raise HTTPException(status_code=422, detail=f"Unsupported or invalid configuration JSON: {exc}") from exc
 
 @app.post("/api/analyze", response_model=AnalysisResult)
 def analyze_configurations(request: AnalyzeRequest):
@@ -198,16 +222,15 @@ def get_scan_sarif(scan_id: str):
     sarif_data = generate_sarif_report(scan_store[scan_id])
     return sarif_data
 
-from pathlib import Path
 import os
 from fastapi.staticfiles import StaticFiles
+from backend.app.server import frontend_directory
+
+app.include_router(workspace_router)
 
 # If frontend production build exists, serve it
-frontend_dist = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
-if not frontend_dist.is_dir():
-    frontend_dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
-
-if frontend_dist.is_dir():
+frontend_dist = frontend_directory()
+if frontend_dist is not None:
     app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")
 
 if __name__ == "__main__":

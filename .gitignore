@@ -50,3 +50,28 @@ dist-ssr/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local configuration, backups and generated verification output
+.env.*
+!.env.example
+.claude/
+.codex/
+.agents/
+*.backup-*
+*.graphgate.lock
+*.staged-*
+*.local.json
+agent-config.local/
+*.log
+*.sqlite*
+*.db
+*.rar
+*.zip
+*.whl
+*.tar.gz
+.playwright-mcp/
+playwright-report/
+test-results/
+blob-report/
+coverage/
+.coverage.*

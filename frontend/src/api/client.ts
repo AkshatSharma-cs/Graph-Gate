@@ -20,6 +20,19 @@ export async function fetchDemoScenarios(): Promise<DemoScenario[]> {
   return res.json();
 }
 
+export async function importConfiguration(data: unknown): Promise<ConfigurationSnapshot> {
+  const res = await fetch(`${API_BASE}/import/configuration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.detail || `Configuration import failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
 export async function runAnalysis(
   baseline: ConfigurationSnapshot,
   candidate: ConfigurationSnapshot,

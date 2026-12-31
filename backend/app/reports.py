@@ -1,5 +1,6 @@
 import json
 from backend.app.schemas import AnalysisResult
+from backend.app.version import VERSION
 
 def generate_markdown_report(result: AnalysisResult) -> str:
     """
@@ -145,8 +146,8 @@ def generate_sarif_report(result: AnalysisResult) -> dict:
                 "tool": {
                     "driver": {
                         "name": "GraphGate CI",
-                        "version": "0.1.0",
-                        "informationUri": "https://github.com/graphgate-ci",
+                        "version": VERSION,
+                        "informationUri": "https://github.com/AkshatSharma-cs/Graph-Gate",
                         "rules": rules
                     }
                 },

@@ -3,42 +3,30 @@ import {
   LayoutDashboard,
   GitCompare,
   Network,
-  ShieldAlert,
   Scale,
   FileText,
-  Database,
 } from 'lucide-react';
-import { EngineStatus } from '../types';
 
-export type NavTab = 'overview' | 'compare' | 'findings' | 'policies' | 'report';
+export type NavTab = 'overview' | 'changes' | 'rules' | 'report';
 
 interface SidebarProps {
   currentTab: NavTab;
   onTabChange: (tab: NavTab) => void;
-  engineStatus: EngineStatus | null;
-  violationsCount: number;
+  changesCount?: number;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   currentTab,
   onTabChange,
-  engineStatus,
-  violationsCount,
+  changesCount = 0,
 }) => {
   const navItems = [
     { id: 'overview' as NavTab, label: 'Overview', icon: LayoutDashboard },
-    { id: 'compare' as NavTab, label: 'Compare', icon: GitCompare },
-    {
-      id: 'findings' as NavTab,
-      label: 'Findings',
-      icon: ShieldAlert,
-      badge: violationsCount > 0 ? violationsCount : undefined,
-    },
-    { id: 'policies' as NavTab, label: 'Policies', icon: Scale },
-    { id: 'report' as NavTab, label: 'Reports', icon: FileText },
+    { id: 'changes' as NavTab, label: 'Changes', icon: GitCompare, badge: changesCount > 0 ? changesCount : undefined },
+    { id: 'rules' as NavTab, label: 'Rules', icon: Scale },
+    { id: 'report' as NavTab, label: 'Report', icon: FileText },
   ];
 
-  const isFalkorConnected = engineStatus?.falkordb_connected ?? false;
 
   return (
     <aside className="app-sidebar w-[52px] sm:w-60 bg-white border-r border-[#E5E7EB] text-[#4B5563] flex flex-col justify-between shrink-0 select-none">
@@ -56,7 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   CI
                 </span>
               </div>
-              <div className="text-xs text-[#6B7280]">Agent security check</div>
+              <div className="text-xs text-[#6B7280]">Security checks for agent changes</div>
             </div>
           </div>
         </div>
@@ -86,7 +74,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="hidden sm:inline">{item.label}</span>
                 </div>
                 {item.badge !== undefined && (
-                  <span className="hidden sm:inline px-1.5 py-0.5 text-xs font-sans tabular-nums rounded-[4px] bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                  <span className="hidden sm:inline px-1 text-xs font-sans tabular-nums text-[#6B7280]">
                     {item.badge}
                   </span>
                 )}
@@ -96,11 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      {/* Quiet system detail */}
-      <div className="px-2 sm:px-4 py-3 border-t border-[#E5E7EB] text-xs text-[#6B7280] flex items-center justify-center sm:justify-start gap-2">
-        <Database size={13} />
-        <span className="hidden sm:inline">Engine: {isFalkorConnected ? 'FalkorDB' : 'in-memory'}</span>
-      </div>
+      <div className="h-2" />
     </aside>
   );
 };

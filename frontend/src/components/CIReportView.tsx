@@ -100,7 +100,7 @@ export const CIReportView: React.FC<CIReportViewProps> = ({ analysis }) => {
             }`}
           >
             <FileText size={14} className={activeTab === 'markdown' ? 'text-[#111827]' : 'text-[#6B7280]'} />
-            <span>PR review comment</span>
+            <span>Pull request review</span>
           </button>
           <button
             onClick={() => {
@@ -114,7 +114,7 @@ export const CIReportView: React.FC<CIReportViewProps> = ({ analysis }) => {
             }`}
           >
             <Code2 size={14} className={activeTab === 'sarif' ? 'text-[#111827]' : 'text-[#6B7280]'} />
-            <span>SARIF 2.1.0 (GitHub Code Scanning)</span>
+            <span>SARIF file (GitHub code scanning)</span>
           </button>
         </div>
 
@@ -149,7 +149,7 @@ export const CIReportView: React.FC<CIReportViewProps> = ({ analysis }) => {
         <div className="bg-white rounded-[4px] border border-[#E5E7EB] overflow-hidden">
           {loadingSarif ? (
             <div className="text-center py-12 text-xs font-sans text-[#6B7280]">
-              Generating SARIF 2.1.0 payload...
+              Preparing the SARIF file…
             </div>
           ) : (
             <pre className="text-xs font-mono text-[#111827] whitespace-pre-wrap leading-relaxed overflow-x-auto p-5 bg-[#FAFAFA] max-h-[600px]">

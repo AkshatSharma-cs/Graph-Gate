@@ -12,14 +12,11 @@ for _path in (str(_project_root), str(_backend_dir)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from backend.app.diff_engine import run_diff_analysis
-from backend.app.importer import load_snapshot_from_file
-from backend.app.normalize import normalize_snapshot
-from backend.app.reports import generate_sarif_report
+from backend.app.version import VERSION
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Compare agent capability configurations with GraphGate CI.")
+    parser = argparse.ArgumentParser(prog="graphgate", description="Compare agent capability configurations with GraphGate CI.")
     parser.add_argument("--baseline", required=True, type=Path, help="JSON baseline snapshot")
     parser.add_argument("--candidate", required=True, type=Path, help="JSON candidate snapshot")
     parser.add_argument("--json", dest="json_path", type=Path, help="Write full findings JSON to this file")
@@ -30,8 +27,45 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv or argv == ["--help"] or argv == ["-h"]:
+        help_parser = argparse.ArgumentParser(
+            prog="graphgate", description="Edit and review local agent configurations.",
+            epilog="Commands: serve, validate, preview, save, restore, scan. "
+                   "Run graphgate COMMAND --help for command options. Legacy --baseline/--candidate scan flags still work.",
+        )
+        help_parser.add_argument("--version", action="version", version=f"GraphGate {VERSION}")
+        help_parser.print_help()
+        return 0
+    if argv == ["--version"]:
+        print(f"GraphGate {VERSION}")
+        return 0
+    if argv[0] == "serve":
+        from backend.app.server import serve
+
+        return serve(argv[1:])
+    if argv and argv[0] in {"validate", "preview", "save", "restore"}:
+        from backend.app.config_files import config_main
+
+        return config_main(argv)
+    parser = build_parser()
+    if argv[0] == "scan":
+        parser.prog = "graphgate scan"
+    args = parser.parse_args(argv[1:] if argv[0] == "scan" else argv)
+    from backend.app.diff_engine import run_diff_analysis
+    from backend.app.importer import load_snapshot_from_file
+    from backend.app.normalize import normalize_snapshot
+    from backend.app.reports import generate_sarif_report
+
     try:
+        reserved = [args.baseline, args.candidate]
+        for report in (args.json_path, args.sarif):
+            if report is None:
+                continue
+            if any(report.resolve() == path.resolve() or
+                   (report.exists() and path.exists() and report.samefile(path)) for path in reserved):
+                raise ValueError("Choose distinct report paths separate from both input snapshots.")
+            reserved.append(report)
         baseline = normalize_snapshot(load_snapshot_from_file(args.baseline))
         candidate = normalize_snapshot(load_snapshot_from_file(args.candidate))
         result = run_diff_analysis(baseline, candidate)

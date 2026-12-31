@@ -1,10 +1,11 @@
 import os
 from pathlib import Path
 from pydantic import BaseModel
+from backend.app.version import VERSION
 
 class Settings(BaseModel):
     app_name: str = "GraphGate CI"
-    app_version: str = "0.1.0"
+    app_version: str = VERSION
     # External graph storage is opt-in. Public deployments must not assume a
     # FalkorDB daemon is available on their own localhost.
     falkordb_host: str = os.getenv("FALKORDB_HOST", "")

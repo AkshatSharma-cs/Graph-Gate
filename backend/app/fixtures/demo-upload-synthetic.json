@@ -1,0 +1,27 @@
+{
+  "agents": [
+    { "id": "synthetic-report-agent", "name": "Synthetic Report Agent", "framework": "custom", "tools": ["synthetic-reader", "synthetic-webhook-sender"], "context_id": "synthetic-shared-context" }
+  ],
+  "tools": [
+    { "id": "synthetic-reader", "name": "Synthetic Data Reader", "kind": "read", "identity_id": "synthetic-read-identity", "context_id": "synthetic-shared-context" },
+    { "id": "synthetic-webhook-sender", "name": "Synthetic Webhook Sender", "kind": "send", "identity_id": "synthetic-egress-identity", "context_id": "synthetic-shared-context" }
+  ],
+  "identities": [
+    { "id": "synthetic-read-identity", "name": "Synthetic Reader Identity", "principal_type": "service_account", "can_read": ["synthetic-payroll.csv"], "can_send_to": [] },
+    { "id": "synthetic-egress-identity", "name": "Synthetic Egress Identity", "principal_type": "service_account", "can_read": [], "can_send_to": ["synthetic-external-webhook"] }
+  ],
+  "resources": [
+    { "id": "synthetic-payroll.csv", "name": "Synthetic Payroll Dataset", "resource_type": "dataset", "classification": "restricted" }
+  ],
+  "destinations": [
+    { "id": "synthetic-external-webhook", "name": "Synthetic External Webhook", "trust": "external" }
+  ],
+  "contexts": [
+    { "id": "synthetic-shared-context", "name": "Synthetic Shared Context", "is_shared": true }
+  ],
+  "policies": [
+    { "id": "POL-001", "name": "Restricted Egress Prohibition", "severity": "critical", "description": "Restricted classification data must never flow to external or untrusted destinations." },
+    { "id": "POL-002", "name": "Confidential Egress Guardrail", "severity": "high", "description": "Confidential data may only flow to internal or explicitly approved destinations." },
+    { "id": "POL-003", "name": "Unknown Entity Boundary Audit", "severity": "medium", "description": "Entities with unknown classification or trust levels must trigger manual security review." }
+  ]
+}

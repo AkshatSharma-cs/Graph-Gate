@@ -1,0 +1,17 @@
+{
+  "agents": [
+    {
+      "id": "editor",
+      "tools": [
+        "notes"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "notes",
+      "kind": "read"
+    }
+  ],
+  "extension": "SYNTHETIC"
+}

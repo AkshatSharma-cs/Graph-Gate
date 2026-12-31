@@ -2,8 +2,8 @@ from typing import Any
 from backend.app.schemas import ConfigurationSnapshot
 from backend.app.normalize import normalize_snapshot
 
-def populate_inmemory_graph(mem_graph: Any, snapshot: ConfigurationSnapshot) -> None:
-    norm = normalize_snapshot(snapshot)
+def populate_inmemory_graph(mem_graph: Any, snapshot: ConfigurationSnapshot, *, normalize: bool = True) -> None:
+    norm = normalize_snapshot(snapshot) if normalize else snapshot
 
     # 1. Resources & DataClasses
     for r in norm.resources:
